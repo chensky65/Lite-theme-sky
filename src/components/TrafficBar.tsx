@@ -38,9 +38,6 @@ function trafficFillClass(percent: number) {
 
 export default function TrafficBar({ used, limit, resetDay, resetTime, resetTimezone, resetAt, now }: TrafficBarProps) {
   const { t } = useTranslation()
-  if (limit <= 0) return null
-
-  const percent = Math.min(100, Math.max(0, (used / limit) * 100))
   const resetInDays = daysUntilTrafficReset(
     { resetDay, resetTime, resetTimezone, resetAt },
     now !== undefined ? now : new Date(),
@@ -50,6 +47,29 @@ export default function TrafficBar({ used, limit, resetDay, resetTime, resetTime
     : resetInDays === 0
       ? t("traffic.resetToday")
       : t("traffic.resetInDays", { count: resetInDays })
+
+  // No quota configured on the backend (limit 0): the block still
+  // renders with the used amount and a full progress bar (no cap),
+  // but no total and no percentage — there is no real quota behind
+  // them to be honest about.
+  if (limit <= 0) {
+    return (
+      <div className="lite-server-card__quota">
+        <div className="lite-server-card__quota-line">
+          <b className="tabular-nums">{formatBytes(used)}</b>
+        </div>
+        <div className="lite-server-card__quota-meter" aria-hidden="true">
+          <span className="lite-server-card__fill--traffic" style={{ width: "100%" }} />
+        </div>
+        <div className="lite-server-card__quota-meta">
+          <span>{t("traffic.usedTraffic")}</span>
+          {resetLabel ? <span className={resetToneClass(resetInDays)}>{resetLabel}</span> : null}
+        </div>
+      </div>
+    )
+  }
+
+  const percent = Math.min(100, Math.max(0, (used / limit) * 100))
 
   return (
     <div className="lite-server-card__quota">

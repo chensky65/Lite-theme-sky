@@ -194,8 +194,8 @@ html {
   --card-chip-border: #f3c3cd;
   --card-chip-text: #c23354;
   --card-shadow: 0 16px 38px rgba(31, 52, 71, 0.16);
-  --card-inset-shadow: 0 12px 28px rgba(31, 52, 71, 0.22), 0 4px 10px rgba(31, 52, 71, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(31, 52, 71, 0.08);
-  --card-inset-shadow-sm: 0 12px 28px rgba(31, 52, 71, 0.22), 0 4px 10px rgba(31, 52, 71, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(31, 52, 71, 0.08);
+  --card-inset-shadow: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(31, 52, 71, 0.05);
+  --card-inset-shadow-sm: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(31, 52, 71, 0.05);
   --card-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   --card-icon-shadow: drop-shadow(0 4px 7px rgba(31, 52, 71, 0.50));
   --card-name-shadow: 0 2px 3px rgba(31, 52, 71, 0.50), 0 6px 12px rgba(31, 52, 71, 0.35);
@@ -241,8 +241,8 @@ html.dark .lite-server-card {
   --card-chip-border: rgba(242, 112, 138, 0.28);
   --card-chip-text: #f2708a;
   --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
-  --card-inset-shadow: 0 20px 44px rgba(0, 0, 0, 0.80), 0 6px 16px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.40);
-  --card-inset-shadow-sm: 0 24px 52px rgba(0, 0, 0, 0.85), 0 8px 20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+  --card-inset-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --card-inset-shadow-sm: 0 12px 26px rgba(0, 0, 0, 0.50), 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.30);
   --card-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
   --card-icon-shadow: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.80));
   --card-name-shadow: 0 3px 6px rgba(0, 0, 0, 0.90), 0 8px 18px rgba(0, 0, 0, 0.70);
@@ -274,9 +274,9 @@ html.dark .lite-server-card {
    drop-shadow only; text-shadow would bleed through the transparent
    fill and is banned by test (see home-latency.test.ts). */
 .lite-server-card__name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 22px;
+  line-height: 24px;
   letter-spacing: -0.32px;
   background: linear-gradient(180deg, #475569 0%, #0f172a 55%, #020617 100%);
   -webkit-background-clip: text;
@@ -305,9 +305,8 @@ html.dark .lite-server-card__name {
   filter: var(--card-icon-shadow);
 }
 
-/* OS logo badge: the logo sits right after the country flag, clean with no
-   status decoration. Status is shown by the duration badge at the card's
-   top-right corner instead. */
+/* OS logo badge: sits at the card's top-right corner, before the country
+   flag. Status is shown by the breathing dot before the server name. */
 .lite-server-card__os-badge {
   position: relative;
   display: inline-flex;
@@ -319,87 +318,35 @@ html.dark .lite-server-card__name {
   height: 20px;
 }
 
-/* Online status as a single always-on capsule: how long the server has
-   been in its current state. Rounded pill, translucent color background,
-   color text. Green = online, red = offline. Online shows days + hours
-   (a single hours part under a day); offline shows hours, minutes and
-   seconds, side by side. Number and unit share one font size. */
-.lite-server-card__duration {
-  flex-shrink: 0;
-  align-self: center;
-  display: flex;
-}
-
-.lite-duration-pill {
-  flex-shrink: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--card-inset);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.lite-duration-pill__part {
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-}
-
-.lite-duration-pill__num {
-  font-size: 11px;
-  font-weight: 700;
-  color: #15803d;
-  text-shadow: var(--card-name-shadow);
-}
-
-.lite-duration-pill__unit {
-  font-size: 11px;
-  color: #15803d;
-  text-shadow: var(--card-name-shadow);
-}
-
-html.dark .lite-duration-pill__num,
-html.dark .lite-duration-pill__unit {
-  color: #22c55e;
-}
-
-.lite-server-card__duration--offline .lite-duration-pill {
-  background: var(--card-inset);
-}
-
-.lite-server-card__duration--offline .lite-duration-pill__num,
-.lite-server-card__duration--offline .lite-duration-pill__unit {
-  color: #ff5630;
-}
-
-/* Dark mode sets the pill text green with a more specific selector, so the
-   offline red needs the same parent to win. */
-html.dark .lite-server-card__duration--offline .lite-duration-pill__num,
-html.dark .lite-server-card__duration--offline .lite-duration-pill__unit {
-  color: #ff5630;
-}
-
-/* Status dot inside the duration pill (green online / red offline):
-   6px, vertically centered against the duration text. No clock icon,
-   no standalone dot after the server name — the pill alone carries
-   the state (the title attribute on the parent still names it for
-   hover / screen readers). */
-.lite-duration-pill__dot {
-  width: 6px;
-  height: 6px;
+/* Status dot before the server name: 12px, emerald online (halo breathing),
+   red offline (static — a breathing red dot is too harsh). The dot itself
+   stays a solid 12px circle; the breathing is a soft green halo
+   (box-shadow) that expands and fades, matching the reference glow
+   (#00bc7d core with a ~3px soft halo). The dot alone carries the state
+   now that the duration pill is gone; the title attribute on the span
+   still names it for hover / screen readers. */
+.lite-server-card__status-dot {
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
   align-self: center;
   border-radius: 999px;
-  background: #22c55e;
+  background: #00bc7d;
+  animation: lite-status-breathe 2.4s ease-in-out infinite;
 }
 
-.lite-server-card__duration--offline .lite-duration-pill__dot {
+.lite-server-card__status-dot--offline {
   background: #ff5630;
+  animation: none;
+}
+
+@keyframes lite-status-breathe {
+  0%, 100% {
+    box-shadow: 0 0 6px 2px rgba(0, 188, 125, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 14px 5px rgba(0, 188, 125, 0.15);
+  }
 }
 
 /* Network: upload and download as two separate rounded sub-cards,
@@ -1025,7 +972,7 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
   font-weight: 700;
   line-height: 14px;
   letter-spacing: -0.2px;
-  color: #eab308;
+  color: #d97706;
   text-shadow: var(--card-num-shadow);
 }
 
@@ -1039,6 +986,12 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 
 .lite-probe-row__viz-delay b[data-tone="empty"] {
   color: var(--card-muted);
+}
+
+/* Amber delay number: #d97706 in day mode (readable on the light card),
+   back to #eab308 in dark mode (bright enough on the dark card). */
+html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
+  color: #eab308;
 }
 
 /* Packet loss is a normal number (var(--card-secondary)) at 5.0% and
@@ -1286,7 +1239,7 @@ html.dark .lite-server-card__bandwidth {
   }
 
   .lite-server-card__name {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .lite-server-card__body {

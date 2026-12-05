@@ -196,28 +196,27 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.doesNotMatch(css, /\.lite-server-card__quota-remain/)
   assert.doesNotMatch(css, /\.lite-server-card__quota-info/)
   assert.doesNotMatch(css, /\.lite-server-card__quota \{[^}]*border-top:\s*1px solid var\(--card-line\)/)
-  // Status is a 6px dot inside the duration pill (green online / red
-  // offline), not a colored strip on the card's left edge, not a
-  // 运行中/离线中 pill with text and a capsule background, and not a
-  // standalone dot after the server name — the duration pill alone
-  // carries the state, with no clock icon in it.
+  // Status is a 12px breathing dot before the server name (green online /
+  // red offline, static), not a colored strip on the card's left edge, not
+  // a 运行中/离线中 pill with text and a capsule background, and not a
+  // duration pill — the dot alone carries the state, with no clock icon.
   assert.doesNotMatch(css, /\.lite-server-card__frame \{[\s\S]*?background:\s*linear-gradient\(135deg, #22e6c8/)
   assert.doesNotMatch(css, /\.lite-server-card\[data-online="true"\] \.lite-server-card__frame \{[\s\S]*?border-left/)
   assert.doesNotMatch(css, /\.lite-server-card\[data-online="false"\] \.lite-server-card__frame \{[\s\S]*?border-left/)
-  assert.match(css, /\.lite-duration-pill__dot \{[\s\S]*?width:\s*6px/)
-  assert.match(css, /\.lite-duration-pill__dot \{[\s\S]*?background:\s*#22c55e/)
-  assert.match(css, /\.lite-server-card__duration--offline \.lite-duration-pill__dot \{[\s\S]*?background:\s*#ff5630/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*12px/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?background:\s*#00bc7d/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?animation:\s*lite-status-breathe/)
+  assert.match(css, /\.lite-server-card__status-dot--offline \{[\s\S]*?background:\s*#ff5630/)
+  assert.match(css, /\.lite-server-card__status-dot--offline \{[\s\S]*?animation:\s*none/)
+  assert.doesNotMatch(css, /\.lite-duration-pill/)
   assert.doesNotMatch(css, /\.lite-status-pill \{/)
   assert.doesNotMatch(css, /\.lite-status-pill__dot/)
   assert.doesNotMatch(css, /\.lite-server-card__status \{/)
-  assert.doesNotMatch(css, /\.lite-duration-pill svg/)
-  assert.match(card, /lite-duration-pill__dot/)
-  assert.doesNotMatch(card, /lite-server-card__status/)
+  assert.match(card, /lite-server-card__status-dot/)
+  assert.doesNotMatch(card, /lite-duration-pill/)
   assert.doesNotMatch(card, /lite-status-pill__dot/)
   assert.doesNotMatch(card, /运行中|离线中/)
   assert.doesNotMatch(card, /M8 4\.5V8l2\.5 1\.5/)
-  assert.doesNotMatch(css, /\.lite-server-card__status-dot/)
-  assert.doesNotMatch(card, /lite-server-card__status-dot/)
   // Upload/download are two separate rounded sub-cards, one content per
   // block, no sparkline.
   assert.match(css, /\.lite-server-card__net \{[\s\S]*?display:\s*flex/)
@@ -232,8 +231,10 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#131e2b/)
   // Night B (2026-11-23): keep the dark sub-cards, strengthen the 3D
   // separation instead — brighter inset border and top highlight.
+  // 3D softened 2026-12-05 at the user's request (weaker drop shadow and
+  // top highlight, day and night).
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*#1d2a3a/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 20px 44px rgba\(0, 0, 0, 0\.80\), 0 6px 16px rgba\(0, 0, 0, 0\.70\), inset 0 1px 0 rgba\(255, 255, 255, 0\.30\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.40\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 10px 22px rgba\(0, 0, 0, 0\.45\), 0 3px 8px rgba\(0, 0, 0, 0\.40\), inset 0 1px 0 rgba\(255, 255, 255, 0\.18\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.25\)/)
   // Scheme C label colors reverted to the pre-C defaults on 2026-11-23:
   // labels read --card-secondary, totals read --card-muted; the night-only
   // 11px label size was removed the same day so day and night label sizes

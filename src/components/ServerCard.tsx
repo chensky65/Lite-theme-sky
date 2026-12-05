@@ -2,7 +2,7 @@ import ServerFlag from "@/components/ServerFlag"
 import OsLogo from "@/components/OsLogo"
 import ServerLatencySummary from "@/components/ServerLatencySummary"
 import TrafficBar from "@/components/TrafficBar"
-import { formatBytes, formatSpeed, getStatusDurationCards, splitFormattedMeasure } from "@/lib/format"
+import { formatBytes, formatSpeed, splitFormattedMeasure } from "@/lib/format"
 import type { HomeLatencyTaskSummary } from "@/lib/home-latency"
 import type { PublicReturnRoute } from "@/lib/home-return-route"
 import { saveHomeScroll } from "@/lib/home-scroll"
@@ -15,7 +15,7 @@ import { readHideEmptyProbeWindow, readShowServerBandwidth, serverBandwidthLabel
 import { calcTrafficUsed, cn, formatLiteInfo, parsePublicNote } from "@/lib/utils"
 import { LiteServer } from "@/types/lite-api"
 import { useQueryClient } from "@tanstack/react-query"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 
@@ -108,28 +108,18 @@ export default function ServerCard({
     [queryClient, serverInfo.id],
   )
   const info = formatLiteInfo(now, serverInfo)
-  // Live-ticking duration badge: the badge counts up every second like a
-  // clock. Anchor on the server-reported duration and re-anchor whenever it
-  // changes (new data arrives); between arrivals add wall-clock seconds
-  // elapsed since the anchor, so minutes/seconds visibly advance.
-  const durationAnchor = useRef({ seconds: info.statusDurationSeconds, at: Date.now() })
-  const [nowMs, setNowMs] = useState(() => Date.now())
-  useEffect(() => {
-    durationAnchor.current = { seconds: info.statusDurationSeconds, at: Date.now() }
-  }, [info.statusDurationSeconds])
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000)
-    return () => window.clearInterval(id)
-  }, [])
-  const displayDurationSeconds =
-    durationAnchor.current.seconds + Math.max(0, Math.floor((nowMs - durationAnchor.current.at) / 1000))
   const parsedData = parsePublicNote(info.public_note)
   const systemName = info.platform.includes("Windows") ? "Windows" : GetOsName(info.platform)
   const trafficUsed = calcTrafficUsed(info.net_out_transfer, info.net_in_transfer, info.traffic_limit_type)
   const bandwidth = serverBandwidthLabel(serverInfo.bandwidth)
   const showBandwidth = readShowServerBandwidth() && Boolean(bandwidth)
   const showTags = parseCardTags({ tags: serverInfo.tags, extra: parsedData?.planDataMod?.extra }).length > 0
-  const showTraffic = info.traffic_limit > 0
+  // The traffic block is a permanent sub-section of the card: it
+  // renders whenever there is a quota to show progress against, or
+  // measured usage to report. When no quota is configured
+  // (traffic_limit 0) the block still shows, just without the bar,
+  // total or percentage — see TrafficBar.
+  const showTraffic = info.traffic_limit > 0 || trafficUsed > 0
   const showFooter = Boolean(parsedData?.billingDataMod || showTags || showBandwidth)
   const showProbeWindow = shouldShowHomeProbeWindow(latencySummaries?.length ?? 0, readHideEmptyProbeWindow())
   const openDetail = () => {
@@ -154,24 +144,20 @@ export default function ServerCard({
     >
       <div className="lite-server-card__frame">
         <header className="lite-server-card__hero">
-          <div className="flex min-w-0 items-center gap-1">
-            <ServerFlag country_code={info.country_code} className="lite-server-card__flag h-[18px] w-[26px] rounded-[3px]" />
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className={cn("lite-server-card__status-dot", !info.online && "lite-server-card__status-dot--offline")}
+              title={info.online ? t("online") : t("offline")}
+              aria-hidden="true"
+            />
             <span className="min-w-0">
               <strong className="lite-server-card__name block truncate" title={info.name}>{info.name}</strong>
             </span>
-            <span className={cn("lite-server-card__duration ml-auto", !info.online && "lite-server-card__duration--offline")} title={info.online ? t("online") : t("offline")}>
-              <span className="lite-duration-pill">
-                <span className="lite-duration-pill__dot" aria-hidden="true" />
-                {getStatusDurationCards(displayDurationSeconds, info.online).map((card, index) => (
-                  <span key={index} className="lite-duration-pill__part">
-                    <span className="lite-duration-pill__num">{card.value}</span>
-                    <span className="lite-duration-pill__unit">{card.unit}</span>
-                  </span>
-                ))}
+            <span className="ml-auto flex shrink-0 items-center gap-1.5">
+              <span className="lite-server-card__os-badge">
+                <OsLogo osName={systemName} className="size-[20px]" />
               </span>
-            </span>
-            <span className="lite-server-card__os-badge">
-              <OsLogo osName={systemName} className="size-[20px]" />
+              <ServerFlag country_code={info.country_code} className="lite-server-card__flag h-[18px] w-[26px] rounded-[3px]" />
             </span>
           </div>
           <div className="lite-server-card__net">

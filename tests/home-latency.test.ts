@@ -248,9 +248,12 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
   // The four resource cards sit in one row as separate floating
   // mini-cards, each its own rounded panel.
   assert.match(css, /\.lite-server-card__resource \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow-sm\)/)
-  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:[\s\S]*?inset 0 1px 0 rgba\(255, 255, 255, 0\.45\)/)
+  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:[\s\S]*?inset 0 1px 0 rgba\(255, 255, 255, 0\.28\)/)
   assert.match(css, /\.lite-server-card__resources \{[\s\S]*?gap:\s*10px/)
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__resources \{[\s\S]*?gap:\s*6px/)
+  // Narrow cards (<=399px): name drops one tier to 18px (base 20px),
+  // keeping the 2px step so long names still fit without truncation.
+  assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__name \{[\s\S]*?font-size:\s*18px/)
 })
 
 test("combined probe strip: loss turns the bar purple, latency over 180ms turns it red", () => {
@@ -399,7 +402,8 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="amber"\] \{[\s\S]*?background:\s*#eab308/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="coral"\] \{[\s\S]*?background:\s*#ef4444/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="loss"\] \{[\s\S]*?background:\s*#a855f7/)
-  assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*color:\s*#eab308/)
+  assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*color:\s*#d97706/)
+  assert.match(css, /html\.dark \.lite-probe-row__viz-delay b\[data-tone="amber"\] \{[\s\S]*?color:\s*#eab308/)
   assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="green"\] \{[\s\S]*?color:\s*#22c55e/)
   assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="coral"\] \{[\s\S]*?color:\s*#ef4444/)
   // Probe rows keep the original 39px height and a fixed 84px main
@@ -568,7 +572,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__resource-value \{[\s\S]*?text-shadow:\s*var\(--card-num-shadow\)/)
   // Dark mode 3D reads stronger: the drop shadow is deeper and the top
   // highlight brighter, since black-on-black barely shows.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 20px 44px rgba\(0, 0, 0, 0\.80\), 0 6px 16px rgba\(0, 0, 0, 0\.70\), inset 0 1px 0 rgba\(255, 255, 255, 0\.30\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.40\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 10px 22px rgba\(0, 0, 0, 0\.45\), 0 3px 8px rgba\(0, 0, 0, 0\.40\), inset 0 1px 0 rgba\(255, 255, 255, 0\.18\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.25\)/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-num-shadow:\s*0 4px 10px rgba\(0, 0, 0, 0\.85\)/)
   assert.match(css, /html\.dark \.lite-server-card__meter,[\s\S]*?box-shadow:\s*inset 0 2px 5px rgba\(0, 0, 0, 0\.60\)/)
   assert.match(css, /\.lite-server-card__meter \{[\s\S]*?box-shadow:\s*inset 0 2px 4px rgba\(0, 0, 0, 0\.30\)/)
@@ -599,7 +603,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // the delay reads at the top of the network-quality hierarchy; the
   // 2026-11-26 numbers-column move set it to 12px bold so "151.58 ms"
   // fits the 60px column next to the 16px strip.
-  assert.match(css, /\.lite-server-card__name \{[^}]*font-size:\s*18px/)
+  assert.match(css, /\.lite-server-card__name \{[^}]*font-size:\s*20px/)
   assert.match(css, /\.lite-server-card__speed \{[\s\S]*?font-size:\s*clamp\(22px, 7\.2cqi, 28px\)/)
   assert.match(css, /\.lite-server-card__speed small \{[^}]*white-space:\s*nowrap/)
   assert.match(css, /\.lite-server-card__resource-value \{[^}]*font-size:\s*18px/)
@@ -615,8 +619,6 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__quality-title \{[^}]*font-size:\s*13\.5px/)
   assert.doesNotMatch(css, /html\.dark \.lite-server-card__(rate-label|resource-label|quota-meta|quality-title)/)
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__resource \{[\s\S]*?padding:\s*8px 4px/)
-  assert.match(css, /\.lite-duration-pill \{[\s\S]*?box-shadow:\s*0 4px 10px rgba\(0, 0, 0, 0\.38\), 0 1px 3px rgba\(0, 0, 0, 0\.30\), inset 0 1px 0 rgba\(255, 255, 255, 0\.45\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.12\)/)
-  assert.match(css, /\.lite-duration-pill__num \{[\s\S]*?text-shadow:\s*var\(--card-name-shadow\)/)
   assert.doesNotMatch(css, /\.lite-server-card__bottom \{[^}]*border-top:\s*1px solid var\(--card-line\)/)
   assert.match(css, /\.lite-server-card__quota-meter \{[\s\S]*?height:\s*8px/)
   assert.match(css, /\.lite-server-card__fill--traffic \{[\s\S]*?background:\s*var\(--card-traffic\)/)

@@ -15,60 +15,61 @@ test("splits an online duration into days only", () => {
   assert.deepEqual(getStatusDurationCards(-100, true), [{ value: "0", unit: "小时" }])
 })
 
-test("splits an offline duration into hours, minutes and seconds", () => {
-  assert.deepEqual(getStatusDurationCards(0, false), [{ value: "00", unit: "小时" }, { value: "00", unit: "分" }, { value: "00", unit: "秒" }])
-  assert.deepEqual(getStatusDurationCards(59, false), [{ value: "00", unit: "小时" }, { value: "00", unit: "分" }, { value: "59", unit: "秒" }])
-  assert.deepEqual(getStatusDurationCards(60, false), [{ value: "00", unit: "小时" }, { value: "01", unit: "分" }, { value: "00", unit: "秒" }])
-  assert.deepEqual(getStatusDurationCards(2 * 3600 + 30 * 60, false), [{ value: "02", unit: "小时" }, { value: "30", unit: "分" }, { value: "00", unit: "秒" }])
-  assert.deepEqual(getStatusDurationCards(2 * 3600 + 30 * 60 + 45, false), [{ value: "02", unit: "小时" }, { value: "30", unit: "分" }, { value: "45", unit: "秒" }])
-  assert.deepEqual(getStatusDurationCards(25 * 3600 + 15 * 60, false), [{ value: "25", unit: "小时" }, { value: "15", unit: "分" }, { value: "00", unit: "秒" }])
-  assert.deepEqual(getStatusDurationCards(-100, false), [{ value: "00", unit: "小时" }, { value: "00", unit: "分" }, { value: "00", unit: "秒" }])
+test("splits an offline duration into days and hours, no minutes or seconds", () => {
+  assert.deepEqual(getStatusDurationCards(0, false), [{ value: "0", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(59, false), [{ value: "0", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(60, false), [{ value: "0", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(2 * 3600 + 30 * 60, false), [{ value: "2", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(2 * 3600 + 30 * 60 + 45, false), [{ value: "2", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(25 * 3600 + 15 * 60, false), [{ value: "1", unit: "天" }, { value: "1", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(2 * 86400 + 3 * 3600, false), [{ value: "2", unit: "天" }, { value: "3", unit: "小时" }])
+  assert.deepEqual(getStatusDurationCards(-100, false), [{ value: "0", unit: "小时" }])
 })
 
-test("duration badge is one capsule, background follows the sub-card, green text online and red offline, number and unit one size", () => {
+test("status dot is a breathing green dot before the name, red and static offline, no duration pill", () => {
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf-8")
-  assert.match(css, /\.lite-duration-pill \{[\s\S]*?border-radius:\s*999px/)
-  // Background follows the sub-card (var(--card-inset)), not the old
-  // translucent green/red — online and offline share the same base.
-  assert.match(css, /\.lite-duration-pill \{[^}]*background:\s*var\(--card-inset\)/)
-  assert.match(css, /\.lite-server-card__duration--offline \.lite-duration-pill \{[^}]*background:\s*var\(--card-inset\)/)
-  assert.match(css, /\.lite-duration-pill__num \{[\s\S]*?font-size:\s*11px/)
-  assert.match(css, /\.lite-duration-pill__unit \{[\s\S]*?font-size:\s*11px/)
-  // Status dot lives inside the pill (6px, green online / red offline),
-  // no clock icon, no standalone dot after the server name.
-  assert.match(css, /\.lite-duration-pill__dot \{[\s\S]*?width:\s*6px/)
-  assert.match(css, /\.lite-duration-pill__dot \{[\s\S]*?background:\s*#22c55e/)
-  assert.match(css, /\.lite-server-card__duration--offline \.lite-duration-pill__dot \{[\s\S]*?background:\s*#ff5630/)
-  assert.doesNotMatch(css, /\.lite-duration-pill svg/)
-  assert.doesNotMatch(css, /\.lite-status-pill__dot/)
-  assert.match(css, /\.lite-duration-pill__num \{[\s\S]*?color:\s*#15803d/)
-  assert.match(css, /html\.dark \.lite-duration-pill__num,[\s\S]*?html\.dark \.lite-duration-pill__unit \{[\s\S]*?color:\s*#22c55e/)
-  assert.match(css, /\.lite-server-card__duration--offline \.lite-duration-pill__num,[\s\S]*?\.lite-server-card__duration--offline \.lite-duration-pill__unit \{[\s\S]*?color:\s*#ff5630/)
-  assert.match(css, /html\.dark \.lite-server-card__duration--offline \.lite-duration-pill__num,[\s\S]*?html\.dark \.lite-server-card__duration--offline \.lite-duration-pill__unit \{[\s\S]*?color:\s*#ff5630/)
-  assert.doesNotMatch(css, /\.lite-server-card__signal \{/)
-  assert.doesNotMatch(css, /\.lite-duration-card \{/)
-  assert.doesNotMatch(css, /\.lite-duration-block \{/)
+  // Breathing dot: 12px, emerald #00bc7d online (reference color); the dot
+  // itself stays a solid circle and the breathing is a soft green halo
+  // (box-shadow) that expands and fades — not a scaling dot.
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*12px/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?background:\s*#00bc7d/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?animation:\s*lite-status-breathe 2\.4s ease-in-out infinite/)
+  assert.match(css, /@keyframes lite-status-breathe \{[\s\S]*?box-shadow:\s*0 0 6px 2px rgba\(0, 188, 125, 0\.45\)/)
+  assert.match(css, /@keyframes lite-status-breathe \{[\s\S]*?box-shadow:\s*0 0 14px 5px rgba\(0, 188, 125, 0\.15\)/)
+  assert.doesNotMatch(css, /transform:\s*scale\(1\.35\)/)
+  // Offline: red dot, static (a breathing red dot is too harsh).
+  assert.match(css, /\.lite-server-card__status-dot--offline \{[\s\S]*?background:\s*#ff5630/)
+  assert.match(css, /\.lite-server-card__status-dot--offline \{[\s\S]*?animation:\s*none/)
+  // The duration pill is gone entirely: no pill, no duration wrapper.
+  assert.doesNotMatch(css, /\.lite-duration-pill/)
+  assert.doesNotMatch(css, /lite-server-card__duration/)
 })
 
-test("server card renders the duration as one capsule instead of signal bars", () => {
+test("server card puts a breathing dot and the name top-left, Debian logo and flag top-right, no duration pill", () => {
   const card = readFileSync(new URL("../src/components/ServerCard.tsx", import.meta.url), "utf-8")
-  assert.match(card, /lite-server-card__duration/)
-  assert.match(card, /lite-duration-pill/)
-  assert.match(card, /lite-duration-pill__dot/)
-  assert.match(card, /getStatusDurationCards\(displayDurationSeconds, info\.online\)/)
-  assert.doesNotMatch(card, /lite-server-card__status/)
-  assert.doesNotMatch(card, /lite-status-pill__dot/)
-  assert.doesNotMatch(card, /M8 4\.5V8l2\.5 1\.5/)
-  assert.doesNotMatch(card, /lite-server-card__signal/)
-  assert.doesNotMatch(card, /lite-duration-block"/)
+  assert.match(card, /lite-server-card__status-dot/)
+  assert.match(card, /lite-server-card__status-dot--offline/)
+  // Hero flex: 8px (gap-2) between the dot and the name, matching the
+  // reference spacing (2026-12-04: dot 12px, gap 8-9px, name 20px).
+  assert.match(card, /flex min-w-0 items-center gap-2/)
+  // Right group (ml-auto): Debian logo first, then the flag.
+  assert.match(card, /lite-server-card__os-badge[\s\S]*?lite-server-card__flag/)
+  assert.match(card, /ml-auto flex shrink-0 items-center/)
+  // No duration pill, no duration formatting call, no live-ticking.
+  assert.doesNotMatch(card, /lite-duration-pill/)
+  assert.doesNotMatch(card, /lite-server-card__duration/)
+  assert.doesNotMatch(card, /getStatusDurationCards/)
+  assert.doesNotMatch(card, /displayDurationSeconds/)
+  assert.doesNotMatch(card, /durationAnchor/)
+  assert.doesNotMatch(card, /setInterval\(\(\) => setNowMs\(Date\.now\(\)\), 1000\)/)
 })
 
-test("duration badge ticks live every second like a clock", () => {
+test("no live-ticking interval: the duration pill is gone, so nothing counts up every second", () => {
   const card = readFileSync(new URL("../src/components/ServerCard.tsx", import.meta.url), "utf-8")
-  // A 1s interval re-renders the card; the displayed value is the anchored
-  // server duration plus wall-clock seconds since the anchor, re-anchored
-  // whenever new data arrives.
-  assert.match(card, /setInterval\(\(\) => setNowMs\(Date\.now\(\)\), 1000\)/)
-  assert.match(card, /durationAnchor\.current = \{ seconds: info\.statusDurationSeconds, at: Date\.now\(\) \}/)
-  assert.match(card, /displayDurationSeconds/)
+  // The 1s interval and its anchor existed only to tick the duration
+  // pill. With the pill removed, the card renders once per data update.
+  assert.doesNotMatch(card, /setInterval/)
+  assert.doesNotMatch(card, /durationAnchor/)
+  assert.doesNotMatch(card, /displayDurationSeconds/)
+  assert.doesNotMatch(card, /nowMs/)
 })

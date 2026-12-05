@@ -53,15 +53,16 @@ export function getStatusDurationCards(totalSeconds: number, online: boolean): S
     if (days > 0) return [{ value: String(days), unit: "天" }]
     return [{ value: String(hours), unit: "小时" }]
   }
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  const secs = seconds % 60
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return [
-    { value: pad(hours), unit: "小时" },
-    { value: pad(minutes), unit: "分" },
-    { value: pad(secs), unit: "秒" },
+  // Offline: days + hours only (no minutes/seconds — the pill is a
+  // coarse "how long has it been down" readout, not a stopwatch).
+  // Under a day it is just hours, also with no zero-padding.
+  const days = Math.floor(seconds / 86400)
+  const hours = Math.floor((seconds % 86400) / 3600)
+  if (days > 0) return [
+    { value: String(days), unit: "天" },
+    { value: String(hours), unit: "小时" },
   ]
+  return [{ value: String(hours), unit: "小时" }]
 }
 
 export function formatDelayAxisTick(value: number, compact = false): string {
