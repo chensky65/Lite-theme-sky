@@ -175,7 +175,22 @@ test("homepage probe rows render latency and packet-loss history strips", () => 
   assert.match(strip, /probeStripBarHeight/)
   assert.match(strip, /probeHistoryMedian/)
   assert.match(strip, /FLUCTUATION_MS_PER_PX_INTERNAL/)
+  // A row with fewer buckets than the slot count pads the front with
+  // blank slots (2026-12-05) instead of showing fewer bars.
+  assert.match(strip, /lite-probe-strip__blank/)
   assert.match(summary, /internal=\{returnQuality === "internal"\}/)
+})
+
+test("probe strips fill the fitted width (window cap) and the dark shell paints #1a2836", () => {
+  const summary = readFileSync(new URL("../src/components/ServerLatencySummary.tsx", import.meta.url), "utf8")
+  assert.match(summary, /countFittingProbeBars\(width, HOME_LATENCY_HISTORY_LIMIT\)/)
+  assert.doesNotMatch(summary, /maxHistoryLength/)
+  const shell = readFileSync(new URL("../index.html", import.meta.url), "utf8")
+  // The static shell paints the page (html/body/#root use --bg with
+  // !important), so it overrides the CSS --background — the dark --bg
+  // is the real page color (2026-12-05, option B).
+  assert.match(shell, /html\.dark \{[^}]*--bg: #1a2836/)
+  assert.match(shell, /"#1A2836"/)
 })
 
 test("probe numbers sit in a fixed column at the far right; the strip width excludes it", () => {
@@ -185,33 +200,41 @@ test("probe numbers sit in a fixed column at the far right; the strip width excl
   // column (delay on top, packet loss below) sits at the far right. The
   // strip element measures its own width and fits the bar count to it,
   // so the numbers column and the gap are already excluded — a 212px viz
-  // leaves 158px for the strip (minus the 60px numbers column and the
-  // 4px gap), fitting all 30 bars (capped by history; 158px fits 31 at
-  // 4px + 1px pitch); a 196px viz leaves 142px, fitting 28 bars
-  // (28*4 + 27*1 = 139). The row padding is back to 1px on each side
-  // (name and numbers flush to the sub-card edges, as the user asked
-  // after trying 6px): at the same card width a 376px card shows 30 bars
-  // (strip 160px) and a 360px card 29 bars (strip 144px, 29*4 + 28*1).
-  // Wide cards already show all 30 bars, capped by history — a 500px
-  // desktop card leaves a 274px strip, still all 30.
+  // leaves 146px for the strip (minus the fixed 63px numbers column and
+  // the 3px gap), fitting 29 bars (29*4 + 28*1 = 144); a 220px viz
+  // leaves 154px, fitting all 30 bars (capped by history). The numbers
+  // column is fixed at 63px — the carrier delay text ("143.60 ms") is
+  // about 62px wide (measured 2026-12-05), the intranet delay
+  // ("1.00 ms") about 62px — so a per-row width let the intranet strip
+  // fit one extra bar; fixing it makes every row show the same count.
+  // The row padding is back to 1px on each side (name and numbers flush
+  // to the sub-card edges, as the user asked after trying 6px): at the
+  // same card width a 376px card shows 30 bars (strip 158px) and a
+  // 360px card 28 bars (strip 142px, 28*4 + 27*1 = 139). Wide cards
+  // already show all 30 bars, capped by history — a 500px desktop card
+  // leaves a 272px strip, still all 30.
   assert.match(summary, /countFittingProbeBars/)
   assert.match(summary, /stripRef/)
   assert.match(summary, /lite-probe-row__strip-wrap/)
   assert.match(summary, /lite-probe-row__viz-numbers/)
   assert.match(summary, /visibleCount=\{visibleCount\}/)
+  // The slot count is the full history window (2026-12-05): every row
+  // fits against the 30-bucket window, and rows with fewer buckets
+  // show blank slots for the missing ones.
+  assert.match(summary, /HOME_LATENCY_HISTORY_LIMIT/)
   assert.match(summary, /\{latencyLabel\}<\/b>/)
   assert.match(summary, /<span>\{lossLabel\}<\/span>/)
   assert.doesNotMatch(summary, /lite-probe-row__viz-top/)
   assert.doesNotMatch(summary, /probeStripBarsWidth/)
   assert.doesNotMatch(summary, /barsWidth/)
+  assert.equal(countFittingProbeBars(146, 30), 29)
+  assert.equal(countFittingProbeBars(154, 30), 30)
   assert.equal(countFittingProbeBars(158, 30), 30)
   assert.equal(countFittingProbeBars(142, 30), 28)
-  assert.equal(countFittingProbeBars(160, 30), 30)
-  assert.equal(countFittingProbeBars(144, 30), 29)
-  assert.equal(countFittingProbeBars(274, 30), 30)
+  assert.equal(countFittingProbeBars(272, 30), 30)
   assert.match(css, /\.lite-probe-row__viz \{[^}]*flex-direction:\s*row/)
-  assert.match(css, /\.lite-probe-row__viz \{[^}]*gap:\s*4px/)
-  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?min-width:\s*60px/)
+  assert.match(css, /\.lite-probe-row__viz \{[^}]*gap:\s*3px/)
+  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*63px/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-top \{/)
 })
 
@@ -248,9 +271,15 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
   // The four resource cards sit in one row as separate floating
   // mini-cards, each its own rounded panel.
   assert.match(css, /\.lite-server-card__resource \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow-sm\)/)
-  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:[\s\S]*?inset 0 1px 0 rgba\(255, 255, 255, 0\.28\)/)
+  // Both modes are flat: the small cards carry only a soft outer drop
+  // shadow, no inset highlight (the 0.28 white inset is gone).
+  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:\s*0 4px 12px rgba\(0, 0, 0, 0\.30\), 0 1px 4px rgba\(0, 0, 0, 0\.25\)/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow-sm:\s*0 6px 14px rgba\(31, 52, 71, 0\.12\), 0 2px 5px rgba\(31, 52, 71, 0\.08\)/)
   assert.match(css, /\.lite-server-card__resources \{[\s\S]*?gap:\s*10px/)
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__resources \{[\s\S]*?gap:\s*6px/)
+  // Narrow cards: the top up/down row shares the 6px gap (2026-12-05),
+  // so its inner edges line up with the four resource boxes below.
+  assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__net \{[\s\S]*?gap:\s*6px/)
   // Narrow cards (<=399px): name drops one tier to 18px (base 20px),
   // keeping the 2px step so long names still fit without truncation.
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__name \{[\s\S]*?font-size:\s*18px/)
@@ -271,35 +300,35 @@ test("combined probe strip: loss turns the bar purple, latency over 180ms turns 
   assert.equal(probeStripBarTone(null, 0), "empty")
   assert.equal(probeStripBarTone(null, null), "empty")
   // Height no longer scales with absolute latency: every row's median
-  // maps to the same 10px baseline and a bucket only grows or shrinks
-  // from there by its deviation, clamped to 2-16px. Carrier lines use
+  // maps to the same 12px baseline and a bucket only grows or shrinks
+  // from there by its deviation, clamped to 2-20px. Carrier lines use
   // 3ms = 1px; intranet lines use their own finer 0.5ms = 1px (passed
   // as the third argument) because their sub-ms jitter would be
   // invisible at the carrier scale. A flat row renders as one even
-  // 10px row; missing samples stay 2px.
+  // 12px row; missing samples stay 2px.
   assert.equal(probeStripBarHeight(null, 148), 2)
   assert.equal(probeStripBarHeight(-4, 148), 2)
-  assert.equal(probeStripBarHeight(148, 148), 10)
-  assert.equal(probeStripBarHeight(151, 148), 11)
-  assert.equal(probeStripBarHeight(145, 148), 9)
-  assert.equal(probeStripBarHeight(160, 148), 14)
-  assert.equal(probeStripBarHeight(138, 148), 7)
-  assert.equal(probeStripBarHeight(178, 148), 16)
+  assert.equal(probeStripBarHeight(148, 148), 12)
+  assert.equal(probeStripBarHeight(151, 148), 13)
+  assert.equal(probeStripBarHeight(145, 148), 11)
+  assert.equal(probeStripBarHeight(160, 148), 16)
+  assert.equal(probeStripBarHeight(138, 148), 9)
+  assert.equal(probeStripBarHeight(178, 148), 20)
   assert.equal(probeStripBarHeight(118, 148), 2)
   assert.equal(probeStripBarHeight(108, 148), 2)
-  assert.equal(probeStripBarHeight(400, 148), 16)
-  assert.equal(probeStripBarHeight(0.77, 0.8), 10)
-  assert.equal(probeStripBarHeight(0.6, 0.8), 10)
-  assert.equal(probeStripBarHeight(148, null), 10)
+  assert.equal(probeStripBarHeight(400, 148), 20)
+  assert.equal(probeStripBarHeight(0.77, 0.8), 12)
+  assert.equal(probeStripBarHeight(0.6, 0.8), 12)
+  assert.equal(probeStripBarHeight(148, null), 12)
   // Intranet scale: 0.5ms = 1px, so a 0.5ms wobble on a 0.8ms line
   // reads the same as a 3ms wobble on a 148ms line.
-  assert.equal(probeStripBarHeight(0.8, 0.8, 0.5), 10)
-  assert.equal(probeStripBarHeight(1.3, 0.8, 0.5), 11)
-  assert.equal(probeStripBarHeight(0.3, 0.8, 0.5), 9)
-  assert.equal(probeStripBarHeight(2.3, 0.8, 0.5), 13)
-  assert.equal(probeStripBarHeight(0.0, 0.8, 0.5), 8)
-  assert.equal(probeStripBarHeight(3.0, 0.8, 0.5), 14)
-  assert.equal(probeStripBarHeight(151, 148, 3), 11)
+  assert.equal(probeStripBarHeight(0.8, 0.8, 0.5), 12)
+  assert.equal(probeStripBarHeight(1.3, 0.8, 0.5), 13)
+  assert.equal(probeStripBarHeight(0.3, 0.8, 0.5), 11)
+  assert.equal(probeStripBarHeight(2.3, 0.8, 0.5), 15)
+  assert.equal(probeStripBarHeight(0.0, 0.8, 0.5), 10)
+  assert.equal(probeStripBarHeight(3.0, 0.8, 0.5), 16)
+  assert.equal(probeStripBarHeight(151, 148, 3), 13)
   // The baseline is the median of the usable buckets: a single spike
   // does not move it, and missing buckets are ignored.
   assert.equal(probeHistoryMedian([146, 150, 147, 152, 148]), 148)
@@ -509,14 +538,14 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-probe-row__viz \{[\s\S]*?flex:\s*1 1 0/)
   assert.match(css, /\.lite-probe-row__viz \{[\s\S]*?min-width:\s*0/)
   assert.match(css, /\.lite-probe-row__viz \{[^}]*flex-direction:\s*row/)
-  assert.match(css, /\.lite-probe-row__viz \{[^}]*gap:\s*4px/)
+  assert.match(css, /\.lite-probe-row__viz \{[^}]*gap:\s*3px/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz \{[^}]*width:\s*\d+px/)
   assert.doesNotMatch(css, /\.lite-probe-row\[data-loss="false"\] \.lite-probe-row__viz \{/)
   // Numbers sit in a fixed column at the far right: the viz is a row of
   // strip + numbers column, not a column of numbers line over a bars row.
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?min-width:\s*60px/)
+  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*63px/)
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?align-items:\s*flex-end/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-top \{/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-col \{/)
@@ -526,7 +555,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.doesNotMatch(css, /\.lite-probe-row__viz-nums \{/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-bars \{/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?display:\s*flex/)
-  assert.match(css, /\.lite-probe-strip \{[^}]*height:\s*16px/)
+  assert.match(css, /\.lite-probe-strip \{[^}]*height:\s*20px/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?align-items:\s*flex-end/)
   assert.match(css, /\.lite-probe-strip \{[^}]*gap:\s*1px/)
   // One combined strip: each bar is a fixed 4px wide, left-aligned one
@@ -561,8 +590,9 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__bottom \{[\s\S]*?flex-direction:\s*column/)
   assert.match(css, /\.lite-server-card__traffic-card \{[\s\S]*?border:\s*1px solid var\(--card-inset-border\)/)
   assert.match(css, /\.lite-server-card__traffic-card \{[\s\S]*?border-radius:\s*12px/)
-  // 3D: every content sub-card is raised with a drop shadow plus a top
-  // highlight, and the numbers and bars inside carry the depth too.
+  // Flat (2026-12-05): every content sub-card is raised with a soft
+  // drop shadow only, no inset highlight, and the numbers and bars
+  // inside carry the depth too.
   assert.match(css, /\.lite-server-card__resources \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow\)/)
   assert.match(css, /\.lite-server-card__quality \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow\)/)
   assert.match(css, /\.lite-server-card__traffic-card \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow\)/)
@@ -570,9 +600,11 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__net-cell \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow\)/)
   assert.match(css, /\.lite-server-card__speed \{[\s\S]*?text-shadow:\s*var\(--card-num-shadow\)/)
   assert.match(css, /\.lite-server-card__resource-value \{[\s\S]*?text-shadow:\s*var\(--card-num-shadow\)/)
-  // Dark mode 3D reads stronger: the drop shadow is deeper and the top
-  // highlight brighter, since black-on-black barely shows.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 10px 22px rgba\(0, 0, 0, 0\.45\), 0 3px 8px rgba\(0, 0, 0, 0\.40\), inset 0 1px 0 rgba\(255, 255, 255, 0\.18\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.25\)/)
+  // Both modes are flat like the reference card: no inset highlight and
+  // no inset shadow, only a soft outer drop shadow; the border does
+  // the edge work. Card colors, borders and layout are unchanged.
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 6px 14px rgba\(31, 52, 71, 0\.12\), 0 2px 5px rgba\(31, 52, 71, 0\.08\)/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-num-shadow:\s*0 4px 10px rgba\(0, 0, 0, 0\.85\)/)
   assert.match(css, /html\.dark \.lite-server-card__meter,[\s\S]*?box-shadow:\s*inset 0 2px 5px rgba\(0, 0, 0, 0\.60\)/)
   assert.match(css, /\.lite-server-card__meter \{[\s\S]*?box-shadow:\s*inset 0 2px 4px rgba\(0, 0, 0, 0\.30\)/)
@@ -602,14 +634,28 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // 11px until the 2026-11-25 design review, which raised it to 13px so
   // the delay reads at the top of the network-quality hierarchy; the
   // 2026-11-26 numbers-column move set it to 12px bold so "151.58 ms"
-  // fits the 60px column next to the 16px strip.
+  // fits the 63px column next to the 20px strip.
   assert.match(css, /\.lite-server-card__name \{[^}]*font-size:\s*20px/)
   assert.match(css, /\.lite-server-card__speed \{[\s\S]*?font-size:\s*clamp\(22px, 7\.2cqi, 28px\)/)
   assert.match(css, /\.lite-server-card__speed small \{[^}]*white-space:\s*nowrap/)
   assert.match(css, /\.lite-server-card__resource-value \{[^}]*font-size:\s*18px/)
   assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*font-size:\s*12px/)
   assert.match(css, /\.lite-server-card__quota-percent \{[^}]*font-size:\s*18px/)
-  assert.match(css, /\.lite-server-card__footer-price \{[^}]*font-size:\s*28px/)
+  assert.match(css, /\.lite-server-card__footer-price \{[^}]*font-size:\s*24px/)
+  // Card body padding tightened 2026-12-05 (was 8px 18px 12px, narrow
+  // 8px 16px 14px): the user felt the gap between the card edge and
+  // the inner panels was too wide. Bottom 10px → 8px (2026-12-05):
+  // the card's top/bottom spacing matches the 8px gap between blocks.
+  assert.match(css, /\.lite-server-card__body \{[^}]*padding:\s*8px 12px 8px/)
+  // The hero (name row + up/down row) must share the body's 12px side
+  // inset (2026-12-05), or the top row's outer edges sit inside the
+  // resource row's outer edges. Top padding 8px (2026-12-05): same as
+  // the gap between blocks.
+  assert.match(css, /\.lite-server-card__hero \{[^}]*padding:\s*8px 12px 0/)
+  assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__hero \{[^}]*padding:\s*8px 12px 0/)
+  // The gap under the name row (up/down row margin-top) is 8px too
+  // (2026-12-05): the card's whole vertical rhythm is one 8px step.
+  assert.match(css, /\.lite-server-card__net \{[^}]*margin-top:\s*8px/)
   // Day and night label sizes are the same (2026-11-23): the C scheme's
   // night-only 11px override was removed, so the four labels keep their
   // base sizes in both modes.

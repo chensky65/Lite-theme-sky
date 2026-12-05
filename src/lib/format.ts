@@ -1,13 +1,37 @@
-export function formatBytes(bytes: number, decimals: number = 2) {
+function formatBytesWithBase(bytes: number, decimals: number, k: number) {
   if (!+bytes) return "0 Bytes"
 
-  const k = 1024
   const dm = decimals < 0 ? 0 : decimals
   const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
 
   const i = Math.floor(Math.log(bytes) / Math.log(k))
 
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`
+}
+
+export function formatBytes(bytes: number, decimals: number = 2) {
+  return formatBytesWithBase(bytes, decimals, 1024)
+}
+
+/** Traffic is billed in decimal (SI) units by providers such as PPFlight:
+ * 1 GB = 1000 MB, 1 TB = 1000 GB — so a byte count formats to the same
+ * number the provider shows. Memory and disk stay on the binary
+ * formatBytes (1 GiB = 1024 MiB), which is how hardware reports them. */
+export function formatTrafficBytes(bytes: number, decimals: number = 2) {
+  return formatBytesWithBase(bytes, decimals, 1000)
+}
+
+/** Only PPFlight bills traffic in decimal units; every other provider
+ * uses binary. A machine is PPFlight when its panel name starts with
+ * "PPFlight" (PPFlight-Lift, PPFlight-Global). */
+export function isDecimalTrafficProvider(name: string | undefined | null): boolean {
+  return typeof name === "string" && name.startsWith("PPFlight")
+}
+
+/** Format a traffic byte count in that machine's provider units: decimal
+ * for PPFlight, binary for everyone else. */
+export function formatTrafficBytesFor(bytes: number, name: string | undefined | null, decimals: number = 2): string {
+  return isDecimalTrafficProvider(name) ? formatTrafficBytes(bytes, decimals) : formatBytes(bytes, decimals)
 }
 
 export function formatSpeed(megabytesPerSecond: number): string {

@@ -40,7 +40,9 @@
 
 html.dark {
   color: #ffffff;
-  background-color: #0e1620;
+  /* Page lifted one notch (2026-12-05) so the flat black shadow reads
+     against it; the cards stay #232f3f. Keep in sync with PAGE_DARK. */
+  background-color: #1a2836;
   --lite-ink: #ffffff;
   --lite-secondary: #c4cdd5;
   --lite-muted: #9aa8b4;
@@ -113,7 +115,11 @@ html {
   }
 
   .dark {
-    --background: 214 40% 11%;
+    /* Page lifted one notch (2026-12-05) so the flat black shadow reads
+       against it. NOTE: this --background is what actually paints the
+       page (body uses bg-background); the html.dark background-color
+       alone does not move it — keep the two in sync. */
+    --background: 210 35% 16%;
     --foreground: 210 40% 96%;
     --card: 214 35% 16%;
     --card-foreground: 210 40% 96%;
@@ -166,7 +172,10 @@ html {
 }
 
 .lite-server-card {
-  --card-bg: #e8edf5;
+  /* Card is white (2026-12-05) so it floats on the light page and its
+     flat shadow reads; the white sub-cards are told apart by their
+     border and shadow. */
+  --card-bg: #ffffff;
   --card-text: #1c252e;
   --card-secondary: #637381;
   --card-muted: #58707f;
@@ -194,8 +203,11 @@ html {
   --card-chip-border: #f3c3cd;
   --card-chip-text: #c23354;
   --card-shadow: 0 16px 38px rgba(31, 52, 71, 0.16);
-  --card-inset-shadow: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(31, 52, 71, 0.05);
-  --card-inset-shadow-sm: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(31, 52, 71, 0.05);
+  /* Flat like the reference card (2026-12-05): no inset highlight and
+     no inset shadow, only a soft outer drop shadow; the border does the
+     edge work. Card colors, borders and layout are unchanged. */
+  --card-inset-shadow: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08);
+  --card-inset-shadow-sm: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08);
   --card-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   --card-icon-shadow: drop-shadow(0 4px 7px rgba(31, 52, 71, 0.50));
   --card-name-shadow: 0 2px 3px rgba(31, 52, 71, 0.50), 0 6px 12px rgba(31, 52, 71, 0.35);
@@ -241,8 +253,11 @@ html.dark .lite-server-card {
   --card-chip-border: rgba(242, 112, 138, 0.28);
   --card-chip-text: #f2708a;
   --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
-  --card-inset-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-  --card-inset-shadow-sm: 0 12px 26px rgba(0, 0, 0, 0.50), 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.30);
+  /* Flat like the reference card (2026-12-05): no inset highlight and
+     no inset shadow, only a soft outer drop shadow; the border does the
+     edge work. Card colors, borders and layout are unchanged. */
+  --card-inset-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.30);
+  --card-inset-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.30), 0 1px 4px rgba(0, 0, 0, 0.25);
   --card-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
   --card-icon-shadow: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.80));
   --card-name-shadow: 0 3px 6px rgba(0, 0, 0, 0.90), 0 8px 18px rgba(0, 0, 0, 0.70);
@@ -262,7 +277,12 @@ html.dark .lite-server-card {
    not by a colored strip on the card's left edge. */
 
 .lite-server-card__hero {
-  padding: 10px 18px 0;
+  /* Horizontal padding 12px (2026-12-05) to match the body: the hero
+     holds the name row and the up/down row, the body holds the rest,
+     and the two must share the same side inset or the rows' outer
+     edges don't line up. Top padding 8px (2026-12-05): the card's
+     top/bottom spacing matches the 8px gap between blocks. */
+  padding: 8px 12px 0;
   background: var(--card-bg);
 }
 
@@ -354,7 +374,9 @@ html.dark .lite-server-card__name {
 .lite-server-card__net {
   display: flex;
   gap: 10px;
-  margin-top: 12px;
+  /* 8px (2026-12-05): the gap under the name row matches the 8px gap
+     between blocks. */
+  margin-top: 8px;
 }
 
 .lite-server-card__net-cell {
@@ -435,7 +457,12 @@ html.dark .lite-server-card__name {
   flex: 1;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 18px 12px;
+  /* 18px/12px → 12px/10px (2026-12-05), bottom 10px → 8px
+     (2026-12-05): the user felt the gap between the card edge and the
+     inner panels was too wide, and the top/bottom spacing should match
+     the 8px gap between blocks. Keep the narrow override below in
+     sync. */
+  padding: 8px 12px 8px;
 }
 
 /* System strip: CPU / memory / storage / load as four separate floating
@@ -880,15 +907,16 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 
 /* Probe viz: the history strip on the left, the numbers in a fixed
    column at the far right — delay on top, packet loss below, both
-   right-aligned. The strip is 16px tall again (it was 26px briefly
-   after the numbers moved to the right); bar height still scales
-   with latency (200ms = full height, 2px minimum). The strip
+   right-aligned. The strip is 20px tall (raised slightly from 16px);
+   bar height shows fluctuation only (median = 12px baseline, 2px
+   minimum, 20px maximum). The strip
    measures its own width and only renders the most recent bars that
    fit (see countFittingProbeBars); extras are dropped, never shrunk
-   and never spilling past the row. The numbers column is at least
-   60px wide (the delay "151.58 ms" at 12px bold and "丢包率 0.0%" at
-   10px both fit); it grows with longer labels, and the strip simply
-   takes whatever width is left, so narrow cards show fewer bars. Bar
+   and never spilling past the row. The numbers column is a fixed 63px
+   wide (the carrier delay "143.60 ms" is about 62px, measured
+   2026-12-05; the intranet delay is shorter, so a per-row width let
+   its strip fit one extra bar) and the strip simply takes whatever
+   width is left, so narrow cards show fewer bars. Bar
    color follows the latency tiers (green <= 80ms, amber <= 180ms,
    coral above 180ms) — the same tiers as the delay number — except a
    bucket with any packet loss, which is purple like the loss number.
@@ -900,7 +928,7 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
   min-width: 0;
   flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .lite-probe-row__strip-wrap {
@@ -913,7 +941,11 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 .lite-probe-row__viz-numbers {
   display: flex;
   flex: 0 0 auto;
-  min-width: 60px;
+  /* Fixed 63px (2026-12-05): the carrier delay text ("143.60 ms") is
+     ~62px wide, so 63px still fits it and frees 4px for the strip —
+     one more probe bar per row. Do not shrink below 63px or the
+     delay text clips. */
+  width: 63px;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
@@ -924,7 +956,7 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 .lite-probe-strip {
   display: flex;
   width: 100%;
-  height: 16px;
+  height: 20px;
   align-items: flex-end;
   gap: 1px;
 }
@@ -934,6 +966,14 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
   min-width: 0;
   border-radius: 1px;
   background: var(--card-line);
+}
+
+/* Empty slot for a missing history bucket (2026-12-05): same 4px pitch
+   as a bar, but fully transparent, so a row with fewer buckets shows
+   blank space at the front instead of fewer bars. */
+.lite-probe-strip__blank {
+  flex: 0 0 4px;
+  min-width: 0;
 }
 
 /* Probe tier colors (literal hex, not the global --card-amber /
@@ -1137,9 +1177,11 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
   display: inline-flex;
   align-items: baseline;
   color: var(--card-text);
-  font-size: 28px;
+  /* 28px → 24px (2026-12-05): the user asked for the footer price
+     slightly smaller. */
+  font-size: 24px;
   font-weight: 800;
-  line-height: 26px;
+  line-height: 22px;
   letter-spacing: -0.8px;
   white-space: nowrap;
 }
@@ -1147,7 +1189,7 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
 .lite-server-card__footer-price small {
   margin-left: 2px;
   color: var(--card-muted);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0;
@@ -1235,7 +1277,10 @@ html.dark .lite-server-card__bandwidth {
 
 @container server-card (max-width: 399px) {
   .lite-server-card__hero {
-    padding: 16px 16px 0;
+    /* Horizontal padding 12px, same as the body (2026-12-05). Top
+       padding 8px: same as the base rule, matching the 8px gap
+       between blocks. */
+    padding: 8px 12px 0;
   }
 
   .lite-server-card__name {
@@ -1243,7 +1288,8 @@ html.dark .lite-server-card__bandwidth {
   }
 
   .lite-server-card__body {
-    padding: 8px 16px 14px;
+    /* Same tightened padding as the base rule (2026-12-05). */
+    padding: 8px 12px 8px;
   }
 
   .lite-server-card__net-cell {
@@ -1255,6 +1301,14 @@ html.dark .lite-server-card__bandwidth {
   }
 
   .lite-server-card__resources {
+    gap: 6px;
+  }
+
+  /* Narrow cards: the top up/down row must use the same 6px gap as the
+     resources row (2026-12-05), otherwise the two boxes' inner edges
+     sit 2px outside the four boxes' inner edges and the rows look
+     misaligned. Base gap is 10px for both rows. */
+  .lite-server-card__net {
     gap: 6px;
   }
 
@@ -1319,7 +1373,9 @@ html.dark .lite-server-card[data-online="false"]:focus-visible {
   --home-border: #e2eaf1;
   --home-bg: #dde5eb;
   --home-inset: #ffffff;
-  --home-inset-shadow: 0 12px 28px rgba(31, 52, 71, 0.22), 0 4px 10px rgba(31, 52, 71, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(31, 52, 71, 0.08);
+  /* Flat like the reference card (2026-12-05): no inset highlight and
+     no inset shadow, only a soft outer drop shadow. */
+  --home-inset-shadow: 0 12px 28px rgba(31, 52, 71, 0.22), 0 4px 10px rgba(31, 52, 71, 0.16);
   --home-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   overflow: hidden;
   border: 1px solid var(--home-border);
@@ -1337,7 +1393,10 @@ html.dark .lite-home-overview {
   --home-border: #2a394b;
   --home-bg: #232f3f;
   --home-inset: #131e2b;
-  --home-inset-shadow: 0 20px 44px rgba(0, 0, 0, 0.80), 0 6px 16px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.40);
+  /* Flat like the reference card (2026-12-05): no inset highlight and
+     no inset shadow, only a soft outer drop shadow (same as the server
+     cards). Colors, borders and layout are unchanged. */
+  --home-inset-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.30);
   --home-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
 

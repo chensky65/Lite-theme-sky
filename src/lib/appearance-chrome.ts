@@ -1,5 +1,5 @@
 export const APPEARANCE_CHROME_LIGHT = "#FFFFFF"
-export const APPEARANCE_CHROME_DARK = "#111B28"
+export const APPEARANCE_CHROME_DARK = "#1A2836"
 
 export function appearanceChromeColor(isDark: boolean) {
   return isDark ? APPEARANCE_CHROME_DARK : APPEARANCE_CHROME_LIGHT

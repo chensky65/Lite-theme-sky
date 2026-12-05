@@ -1,6 +1,6 @@
 import { SharedClient } from "@/hooks/use-rpc2"
 import { detectCanadianDollarCurrency, detectHongKongDollarCurrency, getStaticCurrencyLabel } from "@/lib/currency-label"
-import { formatBytes } from "@/lib/format"
+import { formatTrafficBytesFor } from "@/lib/format"
 import { liveTrafficView, recordServerTraffic } from "@/lib/live-traffic"
 import { leftoverStatusUuids, listLiteNodes, resolveLiteServerEntries } from "@/lib/lite-node-list"
 import { uuidToNumber } from "@/lib/server-route"
@@ -493,7 +493,7 @@ function buildPublicNoteFromNode(server: any, existingPublicNote?: string): stri
     const trafficLimitNum = Number(server?.traffic_limit)
     const hasTraffic =
       server?.traffic_limit != null && server?.traffic_limit !== "" && !Number.isNaN(trafficLimitNum) && trafficLimitNum > 0
-    const trafficVol: string = hasTraffic ? formatBytes(trafficLimitNum) : ""
+    const trafficVol: string = hasTraffic ? formatTrafficBytesFor(trafficLimitNum, server?.name) : ""
     const trafficTypeFromNode: string = hasTraffic ? server?.traffic_limit_type || "" : ""
     const extraFromNode: string = existing ? "" : (
       server?.public_remark != null && server.public_remark !== ""

@@ -64,8 +64,16 @@ test("uses brand blue and nested group radii", () => {
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8")
   assert.match(brand, /#078DEE/)
   assert.match(brand, /PAGE_LIGHT = "#F4F6F8"/)
+  assert.match(brand, /PAGE_DARK = "#1A2836"/)
   assert.match(brand, /PAPER_LIGHT = "#FFFFFF"/)
   assert.match(css, /background-color: #f4f6f8/)
+  // Dark page lifted one notch (2026-12-05) so the flat black shadow
+  // reads against it; keep in sync with PAGE_DARK in brand.ts and the
+  // html.dark background-color. Lesson: the body paints bg-background
+  // from this --background, so changing html.dark alone (as first
+  // tried) leaves the page at #111B28.
+  assert.match(css, /html\.dark \{[\s\S]*?background-color: #1a2836/)
+  assert.match(css, /\.dark \{[\s\S]*?--background:\s*210 35% 16%/)
   assert.match(css, /--lite-paper: #ffffff/)
   assert.match(theme, /LITE_BLUE/)
   assert.match(theme, /paper: isLight \? PAPER_LIGHT : PAPER_DARK/)
@@ -105,7 +113,7 @@ test("homepage uses a card-style status overview with a light health gradient", 
   assert.match(css, /\.lite-home-overview__metrics p \{[\s\S]*?font-size:\s*8px/)
 })
 
-test("homepage overview renders as raised 3D sub-cards like the server cards", () => {
+test("homepage overview renders as flat sub-cards like the server cards", () => {
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8")
   assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-bg: #dde5eb/)
   assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-inset: #ffffff/)
@@ -113,6 +121,10 @@ test("homepage overview renders as raised 3D sub-cards like the server cards", (
   assert.match(css, /\.lite-home-overview \{[\s\S]*?box-shadow: var\(--home-inset-shadow\)/)
   assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-bg: #232f3f/)
   assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset: #131e2b/)
+  // Both modes are flat like the server cards (2026-12-05): no inset
+  // highlight or inset shadow, only a soft outer drop shadow.
+  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
+  assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*0 12px 28px rgba\(31, 52, 71, 0\.22\), 0 4px 10px rgba\(31, 52, 71, 0\.16\)/)
   assert.match(css, /\.lite-home-overview \.lite-home-measure \{[\s\S]*?text-shadow: var\(--home-num-shadow\)/)
   assert.match(css, /\.lite-home-overview__desk-head \{[\s\S]*?background: var\(--home-inset\)/)
   assert.match(css, /\.lite-home-overview__desk-head \{[\s\S]*?box-shadow: var\(--home-inset-shadow\)/)
@@ -222,19 +234,21 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(css, /\.lite-server-card__net \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-server-card__net-cell \{[\s\S]*?border:\s*1px solid var\(--card-inset-border\)/)
   assert.match(css, /\.lite-server-card__net-cell \{[\s\S]*?border-radius:\s*12px/)
-  // Light mode: the card itself is a soft lavender-blue so the white
-  // sub-cards (net cells, resources, quality, traffic, footer) read as
-  // raised panels.
-  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-bg:\s*#e8edf5/)
+  // Light mode: the card is white (2026-12-05) so it floats on the
+  // light page and its flat shadow reads; the white sub-cards (net
+  // cells, resources, quality, traffic, footer) are told apart by
+  // their border and shadow.
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-bg:\s*#ffffff/)
   assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset:\s*#ffffff/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-bg:\s*#232f3f/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#131e2b/)
   // Night B (2026-11-23): keep the dark sub-cards, strengthen the 3D
   // separation instead — brighter inset border and top highlight.
   // 3D softened 2026-12-05 at the user's request (weaker drop shadow and
-  // top highlight, day and night).
+  // top highlight, day and night). Both modes went flat 2026-12-05: no
+  // inset highlight or inset shadow, only a soft outer drop shadow.
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*#1d2a3a/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 10px 22px rgba\(0, 0, 0, 0\.45\), 0 3px 8px rgba\(0, 0, 0, 0\.40\), inset 0 1px 0 rgba\(255, 255, 255, 0\.18\), inset 0 -1px 0 rgba\(0, 0, 0, 0\.25\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
   // Scheme C label colors reverted to the pre-C defaults on 2026-11-23:
   // labels read --card-secondary, totals read --card-muted; the night-only
   // 11px label size was removed the same day so day and night label sizes

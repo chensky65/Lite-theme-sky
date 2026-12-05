@@ -15,7 +15,7 @@ export const INK_SECONDARY = "#637381"
 export const INK_MUTED = "#919EAB"
 
 export const PAGE_LIGHT = "#F4F6F8"
-export const PAGE_DARK = "#0E1620"
+export const PAGE_DARK = "#1A2836"
 export const PAPER_LIGHT = "#FFFFFF"
 export const PAPER_DARK = "#1C2838"
 export const SOFT_LIGHT = "#F9FAFB"

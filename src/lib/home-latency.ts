@@ -45,6 +45,12 @@ const HOME_BUCKET_MS = 2 * MINUTE_MS
 const HOME_LATENCY_CACHE_KEY = "lite-home-latency-v2"
 const HOME_LATENCY_CACHE_MAX_AGE_MS = 5 * MINUTE_MS
 export const HOME_LATENCY_WINDOW_HOURS = 1
+// History buckets in the window: 1 hour of 2-minute buckets (2026-12-05).
+// This is the slot-count cap for the probe strips — a strip shows up to
+// this many slots (bars for buckets it has, blanks for missing ones),
+// so it always fills its fitted width instead of stopping at the
+// longest row's data.
+export const HOME_LATENCY_HISTORY_LIMIT = 30
 export const HOME_LATENCY_CARD_LIMIT = 4
 export const HOME_LATENCY_GREEN_MAX_MS = 80
 export const HOME_LATENCY_AMBER_MAX_MS = 180
@@ -126,7 +132,7 @@ export function lossBarTone(loss: number | null): LossBarTone {
    median bucket latency maps to the same baseline height
    (PROBE_STRIP_BASELINE_HEIGHT_PX), and a bucket only grows or shrinks
    from there by how far it deviates from that row's median, clamped
-   to 2-16px. The deviation scale is separate per line type because the
+   to 2-20px. The deviation scale is separate per line type because the
    intranet's latency is an order of magnitude lower: carrier lines use
    PROBE_STRIP_FLUCTUATION_MS_PER_PX (3ms = 1px), intranet lines use
    PROBE_STRIP_FLUCTUATION_MS_PER_PX_INTERNAL (0.5ms = 1px) — at the
@@ -139,9 +145,9 @@ export function lossBarTone(loss: number | null): LossBarTone {
    follows the latency tone (green <= 80ms, amber <= 180ms, coral above
    180ms), the same tiers as the delay number, so the absolute level
    still shows through the color and the delay number. */
-export const PROBE_STRIP_MAX_HEIGHT_PX = 16
+export const PROBE_STRIP_MAX_HEIGHT_PX = 20
 export const PROBE_STRIP_MIN_HEIGHT_PX = 2
-export const PROBE_STRIP_BASELINE_HEIGHT_PX = 10
+export const PROBE_STRIP_BASELINE_HEIGHT_PX = 12
 export const PROBE_STRIP_FLUCTUATION_MS_PER_PX = 3
 export const PROBE_STRIP_FLUCTUATION_MS_PER_PX_INTERNAL = 0.5
 export const PROBE_STRIP_LOSS_COLOR = "#a855f7"
@@ -183,7 +189,7 @@ export function probeHistoryMedian(latency: Array<number | null>): number | null
  * Bar height for one bucket: the row's median latency sits at the uniform
  * baseline height, and the bar only grows or shrinks from there by the
  * bucket's deviation (msPerPx ms = 1px; carrier lines 3ms, intranet
- * lines 0.5ms), clamped to 2-16px. A bucket at the median renders at
+ * lines 0.5ms), clamped to 2-20px. A bucket at the median renders at
  * the baseline; a flat row renders as one even row. No baseline (no
  * usable history) renders at the baseline too. Missing samples stay a
  * short 2px bar.

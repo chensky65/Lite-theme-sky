@@ -32,7 +32,11 @@
 
       html.dark {
         color-scheme: dark;
-        --bg: #111b28;
+        /* Page shell background (2026-12-05): this --bg is what actually
+           paints the page — html/body/#root all use it with !important,
+           so it overrides the CSS --background and the MUI theme. Keep
+           it in sync with .dark --background (#1a2836, option B). */
+        --bg: #1a2836;
       }
 
       html.light {
@@ -76,7 +80,7 @@
         const root = document.documentElement
 
         function updateThemeColor(isDark) {
-          const themeColor = isDark ? "#111B28" : "#FFFFFF"
+          const themeColor = isDark ? "#1A2836" : "#FFFFFF"
           document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor)
         }
 

@@ -2,7 +2,7 @@ import HistoryTimePills from "@/components/HistoryTimePills"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { useWebSocketContext } from "@/hooks/use-websocket-context"
 import TrafficSpeedTooltip, { TrafficHoverDots } from "@/components/TrafficSpeedTooltip"
-import { formatBytes, formatClockTime, formatSpeed, splitFormattedMeasure } from "@/lib/format"
+import { formatBytes, formatClockTime, formatSpeed, formatTrafficBytesFor, splitFormattedMeasure } from "@/lib/format"
 import { historyRefetchMs } from "@/lib/history-range"
 import { fetchResourceHistory, type ResourceHistoryPoint } from "@/lib/lite-api"
 import { clampPercent } from "@/lib/resource-history"
@@ -340,12 +340,12 @@ export default function ServerDetailChart({ server_id, show = true }: { server_i
             <div>
               <span className="lite-speed-pair__label is-up">↑ {t("serverDetail.upload")}</span>
               <SpeedMeasure text={formatSpeed(liveView.up)} />
-              <p>{t("serverDetail.cumulative")} {formatBytes(info.net_out_transfer)}</p>
+              <p>{t("serverDetail.cumulative")} {formatTrafficBytesFor(info.net_out_transfer, info.name)}</p>
             </div>
             <div>
               <span className="lite-speed-pair__label is-down">↓ {t("serverDetail.download")}</span>
               <SpeedMeasure text={formatSpeed(liveView.down)} />
-              <p>{t("serverDetail.cumulative")} {formatBytes(info.net_in_transfer)}</p>
+              <p>{t("serverDetail.cumulative")} {formatTrafficBytesFor(info.net_in_transfer, info.name)}</p>
             </div>
           </div>
           <div className="lite-traffic-plot">
@@ -355,8 +355,8 @@ export default function ServerDetailChart({ server_id, show = true }: { server_i
             <div className="lite-quota__label">
               <h3>{t("serverDetail.periodTraffic")}</h3>
               <span>
-                <b>{formatBytes(trafficUsed)}</b>
-                <small>{info.traffic_limit > 0 ? `/ ${formatBytes(info.traffic_limit)}` : t("serverDetail.unlimited")}</small>
+                <b>{formatTrafficBytesFor(trafficUsed, info.name)}</b>
+                <small>{info.traffic_limit > 0 ? `/ ${formatTrafficBytesFor(info.traffic_limit, info.name)}` : t("serverDetail.unlimited")}</small>
               </span>
               <strong style={trafficTone ? { color: trafficTone } : undefined}>{info.traffic_limit > 0 ? `${trafficPercent.toFixed(1)}%` : "--"}</strong>
             </div>
@@ -364,8 +364,8 @@ export default function ServerDetailChart({ server_id, show = true }: { server_i
               <i style={{ width: info.traffic_limit > 0 ? `${trafficPercent}%` : 0, background: trafficTone || "#078DEE" }} />
             </div>
             <div className="lite-quota__detail">
-              <span>{t("serverDetail.used")} {formatBytes(trafficUsed)}</span>
-              <span>{trafficRemaining === null ? "--" : `${t("serverDetail.remaining")} ${formatBytes(trafficRemaining)}`}</span>
+              <span>{t("serverDetail.used")} {formatTrafficBytesFor(trafficUsed, info.name)}</span>
+              <span>{trafficRemaining === null ? "--" : `${t("serverDetail.remaining")} ${formatTrafficBytesFor(trafficRemaining, info.name)}`}</span>
             </div>
           </div>
         </section>

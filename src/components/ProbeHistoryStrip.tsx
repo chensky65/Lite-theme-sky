@@ -11,9 +11,9 @@ import { useLayoutEffect, useRef, useState } from "react"
 /**
  * Combined probe history strip: one bar per history bucket.
  * Bar height shows fluctuation, not absolute latency: the row's median
- * bucket latency maps to the same 10px baseline on every row, and a bar
+ * bucket latency maps to the same 12px baseline on every row, and a bar
  * only grows or shrinks from there by its deviation from that median,
- * clamped to 2-16px. The deviation scale is separate per line type:
+ * clamped to 2-20px. The deviation scale is separate per line type:
  * carrier lines use 3ms = 1px, intranet lines (the `internal` prop)
  * use 0.5ms = 1px, because the intranet's sub-ms jitter would be
  * invisible at the carrier scale. So a 0.77ms intranet row and a 148ms
@@ -26,11 +26,14 @@ import { useLayoutEffect, useRef, useState } from "react"
  *
  * Bars are a fixed 4px wide, left-aligned one bar-width after the name
  * column. When the parent passes `visibleCount` it renders exactly that
- * many of the most recent bars; otherwise the strip measures its own
- * width and only renders the most recent bars that fit. Extras are
- * dropped, never shrunk and never spilling past the row. The baseline
- * is the median of the full history, not just the visible bars, so
- * resizing the strip never moves the reference level.
+ * many slots of the most recent bars; a row with fewer buckets than the
+ * slot count pads the front (oldest side) with blank slots so every
+ * row shows the same count and the newest bars stay aligned on the
+ * right (2026-12-05). Otherwise the strip measures its own width and
+ * only renders the most recent bars that fit. Extras are dropped, never
+ * shrunk and never spilling past the row. The baseline is the median of
+ * the full history, not just the visible bars, so resizing the strip
+ * never moves the reference level.
  */
 export default function ProbeHistoryStrip({
   latency,
@@ -64,14 +67,23 @@ export default function ProbeHistoryStrip({
     return () => observer.disconnect()
   }, [latency.length, visibleCountProp])
 
-  const count = Math.min(visibleCountProp ?? measuredCount, latency.length)
-  const start = latency.length - count
+  // Slots to render: the parent's count when given (same for every row
+  // on the card), otherwise the count that fits this strip. A row with
+  // fewer buckets than the slot count shows blank slots at the front
+  // (oldest side) so the newest bars stay right-aligned.
+  const count = visibleCountProp ?? measuredCount
+  const shown = latency.slice(Math.max(0, latency.length - count))
+  const start = latency.length - shown.length
+  const blanks = count - shown.length
   const baseline = probeHistoryMedian(latency)
   const msPerPx = internal ? PROBE_STRIP_FLUCTUATION_MS_PER_PX_INTERNAL : PROBE_STRIP_FLUCTUATION_MS_PER_PX
 
   return (
     <span ref={stripRef} className="lite-probe-strip" role="img" aria-label={label}>
-      {latency.slice(start).map((value, index) => {
+      {Array.from({ length: blanks }, (_, blankIndex) => (
+        <i key={`blank-${blankIndex}`} className="lite-probe-strip__blank" aria-hidden="true" />
+      ))}
+      {shown.map((value, index) => {
         const lossValue = loss[start + index] ?? null
         const tone = probeStripBarTone(value, lossValue)
         const height = probeStripBarHeight(value, baseline, msPerPx)

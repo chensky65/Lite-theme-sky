@@ -1,4 +1,4 @@
-import { formatBytes } from "@/lib/format"
+import { formatTrafficBytesFor } from "@/lib/format"
 import { resourceUsageTone } from "@/lib/meter-tone"
 import { daysUntilTrafficReset } from "@/lib/trafficReset"
 import { cn } from "@/lib/utils"
@@ -13,6 +13,8 @@ interface TrafficBarProps {
   resetAt?: string
   now?: number
   limitType: string
+  /** Panel machine name; PPFlight machines format traffic in decimal units. */
+  name?: string
 }
 
 function trafficToneClass(percent: number) {
@@ -36,7 +38,7 @@ function trafficFillClass(percent: number) {
   return "lite-server-card__fill--traffic"
 }
 
-export default function TrafficBar({ used, limit, resetDay, resetTime, resetTimezone, resetAt, now }: TrafficBarProps) {
+export default function TrafficBar({ used, limit, resetDay, resetTime, resetTimezone, resetAt, now, name }: TrafficBarProps) {
   const { t } = useTranslation()
   const resetInDays = daysUntilTrafficReset(
     { resetDay, resetTime, resetTimezone, resetAt },
@@ -56,7 +58,7 @@ export default function TrafficBar({ used, limit, resetDay, resetTime, resetTime
     return (
       <div className="lite-server-card__quota">
         <div className="lite-server-card__quota-line">
-          <b className="tabular-nums">{formatBytes(used)}</b>
+          <b className="tabular-nums">{formatTrafficBytesFor(used, name)}</b>
         </div>
         <div className="lite-server-card__quota-meter" aria-hidden="true">
           <span className="lite-server-card__fill--traffic" style={{ width: "100%" }} />
@@ -74,8 +76,8 @@ export default function TrafficBar({ used, limit, resetDay, resetTime, resetTime
   return (
     <div className="lite-server-card__quota">
       <div className="lite-server-card__quota-line">
-        <b className="tabular-nums">{formatBytes(used)}</b>
-        <span>/ {formatBytes(limit)}</span>
+        <b className="tabular-nums">{formatTrafficBytesFor(used, name)}</b>
+        <span>/ {formatTrafficBytesFor(limit, name)}</span>
         <span className={cn("lite-server-card__quota-percent tabular-nums", trafficToneClass(percent))}>{percent.toFixed(2)}%</span>
       </div>
       <div className="lite-server-card__quota-meter" aria-hidden="true">

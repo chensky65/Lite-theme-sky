@@ -2,7 +2,7 @@ import ServerFlag from "@/components/ServerFlag"
 import OsLogo from "@/components/OsLogo"
 import ServerLatencySummary from "@/components/ServerLatencySummary"
 import TrafficBar from "@/components/TrafficBar"
-import { formatBytes, formatSpeed, splitFormattedMeasure } from "@/lib/format"
+import { formatSpeed, formatTrafficBytesFor, splitFormattedMeasure } from "@/lib/format"
 import type { HomeLatencyTaskSummary } from "@/lib/home-latency"
 import type { PublicReturnRoute } from "@/lib/home-return-route"
 import { saveHomeScroll } from "@/lib/home-scroll"
@@ -164,12 +164,12 @@ export default function ServerCard({
             <div className="lite-server-card__net-cell min-w-0">
               <span className="lite-server-card__rate-label lite-server-card__rate-label--up"><span>↑</span>{t("serverCard.upload")}</span>
               <SpeedValue text={formatSpeed(info.up)} />
-              <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatBytes(info.net_out_transfer)}</span>
+              <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_out_transfer, info.name)}</span>
             </div>
             <div className="lite-server-card__net-cell min-w-0">
               <span className="lite-server-card__rate-label lite-server-card__rate-label--down"><span>↓</span>{t("serverCard.download")}</span>
               <SpeedValue text={formatSpeed(info.down)} />
-              <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatBytes(info.net_in_transfer)}</span>
+              <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_in_transfer, info.name)}</span>
             </div>
           </div>
         </header>
@@ -208,6 +208,7 @@ export default function ServerCard({
                     resetAt={info.traffic_reset_at}
                     now={now}
                     limitType={info.traffic_limit_type}
+                    name={info.name}
                   />
                 </div>
               ) : null}
