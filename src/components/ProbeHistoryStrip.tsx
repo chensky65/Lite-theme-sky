@@ -18,11 +18,13 @@ import { useLayoutEffect, useRef, useState } from "react"
  * use 0.5ms = 1px, because the intranet's sub-ms jitter would be
  * invisible at the carrier scale. So a 0.77ms intranet row and a 148ms
  * carrier row both read as one even row and only their jitter shows.
- * Bar color is purple whenever the bucket had any packet loss — loss
- * outranks latency and matches the loss number above 5% — otherwise it
+ * Bar color is purple only when the bucket's packet loss exceeds 5% —
+ * the same threshold as the loss number's purple-bold — otherwise it
  * follows the latency tone (green <= 80ms, amber <= 180ms, coral above
- * 180ms), the same tiers as the delay number. Missing samples render as
- * a short muted bar instead of disappearing.
+ * 180ms), the same tiers as the delay number. A bucket with only a
+ * trace of loss keeps its latency tone, so the strip no longer reads
+ * as fully lost when the overall loss is low (2026-12-07). Missing
+ * samples render as a short muted bar instead of disappearing.
  *
  * Bars are a fixed 4px wide, left-aligned one bar-width after the name
  * column. When the parent passes `visibleCount` it renders exactly that

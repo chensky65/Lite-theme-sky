@@ -286,10 +286,17 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
 })
 
 test("combined probe strip: loss turns the bar purple, latency over 180ms turns it red", () => {
-  // Any packet loss gets its own purple tone so it never reads as high
-  // latency: a 160ms bucket with loss is "loss", not amber.
-  assert.equal(probeStripBarTone(160, 2.1), "loss")
-  assert.equal(probeStripBarTone(13, 0.1), "loss")
+  // Only meaningful packet loss (> 5%, matching the loss number's
+  // purple-bold threshold) gets its own purple tone: a 160ms bucket
+  // with 6.7% loss is "loss", not amber. A trace of loss (2.1%, 0.1%)
+  // keeps the latency tone, so the strip no longer reads as fully lost
+  // when the overall loss is low (2026-12-07).
+  assert.equal(probeStripBarTone(160, 6.7), "loss")
+  assert.equal(probeStripBarTone(13, 20.4), "loss")
+  assert.equal(probeStripBarTone(160, 5.1), "loss")
+  assert.equal(probeStripBarTone(160, 5), "amber")
+  assert.equal(probeStripBarTone(160, 2.1), "amber")
+  assert.equal(probeStripBarTone(13, 0.1), "green")
   // No loss: the latency tiers decide — green <= 80ms, amber 80-180ms,
   // coral above 180ms — the same tiers as the delay number.
   assert.equal(probeStripBarTone(160, 0), "amber")

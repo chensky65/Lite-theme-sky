@@ -139,12 +139,13 @@ export function lossBarTone(loss: number | null): LossBarTone {
    carrier scale the intranet's sub-ms jitter would be invisible, and
    at the intranet scale a carrier line would slam to the extremes.
    A 0.77ms intranet row and a 148ms carrier row both read as one even
-   row and only their jitter shows. Color is purple whenever the bucket
-   had any packet loss — loss gets its own color so it never reads as
-   high latency, and it matches the loss number above 5% — otherwise it
-   follows the latency tone (green <= 80ms, amber <= 180ms, coral above
-   180ms), the same tiers as the delay number, so the absolute level
-   still shows through the color and the delay number. */
+   row and only their jitter shows. Color is purple only when the
+   bucket's packet loss exceeds 5% — the same threshold as the loss
+   number's purple-bold — so a trace of loss never reads as a lost row;
+   otherwise it follows the latency tone (green <= 80ms, amber <=
+   180ms, coral above 180ms), the same tiers as the delay number, so
+   the absolute level still shows through the color and the delay
+   number. */
 export const PROBE_STRIP_MAX_HEIGHT_PX = 20
 export const PROBE_STRIP_MIN_HEIGHT_PX = 2
 export const PROBE_STRIP_BASELINE_HEIGHT_PX = 12
@@ -211,7 +212,12 @@ export function probeStripBarHeight(
 }
 
 export function probeStripBarTone(latency: number | null, loss: number | null): ProbeStripBarTone {
-  if (loss !== null && Number.isFinite(loss) && loss > 0) return "loss"
+  // Purple only when the bucket's loss is meaningful (> 5%, matching the
+  // loss number's purple-bold threshold). A bucket with a trace of loss
+  // (e.g. 0.1%) now keeps its latency tone instead of turning the whole
+  // strip purple — the old "> 0" rule made Global/Meow look fully lost
+  // at only ~7% overall loss (2026-12-07).
+  if (loss !== null && Number.isFinite(loss) && loss > 5) return "loss"
   // Same tiers as the delay number (latencyBarTone): green <= 80ms,
   // amber 80-180ms, coral above 180ms, so a bar and the number agree.
   if (latency === null || !Number.isFinite(latency) || latency < 0) return "empty"
