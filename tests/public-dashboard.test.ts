@@ -241,14 +241,14 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(css, /\.lite-server-card \{[\s\S]*?--card-bg:\s*#ffffff/)
   assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset:\s*#ffffff/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-bg:\s*#232f3f/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*rgba\(255, 255, 255, 0\.035\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#131e2b/)
   // Night B (2026-11-23): keep the dark sub-cards, strengthen the 3D
   // separation instead — brighter inset border and top highlight.
   // 3D softened 2026-12-05 at the user's request (weaker drop shadow and
   // top highlight, day and night). Both modes went flat 2026-12-05: no
   // inset highlight or inset shadow, only a soft outer drop shadow.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*rgba\(255, 255, 255, 0\.06\)/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 4px 12px rgba\(0, 0, 0, 0\.22\), inset 0 1px 0 rgba\(255, 255, 255, 0\.05\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*#1d2a3a/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
   // Scheme C label colors reverted to the pre-C defaults on 2026-11-23:
   // labels read --card-secondary, totals read --card-muted; the night-only
   // 11px label size was removed the same day so day and night label sizes
@@ -288,10 +288,7 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(latency, /probeAccentIndex/)
   assert.doesNotMatch(latency, /packetFillTone/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?flex-direction:\s*column/)
-  // Row separator is a solid hairline since 2026-12-16 (was dashed);
-  // the user kept only this and the strip-bar sheen from that day's
-  // visual upgrade.
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px solid color-mix\(in srgb, var\(--card-muted\) 16%, transparent\)/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px dashed rgba\(148, 163, 184, 0\.55\)/)
   assert.match(css, /align-items: baseline/)
   assert.match(css, /#159C82/)
   assert.match(css, /#347DDF/)

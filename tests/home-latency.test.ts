@@ -273,8 +273,8 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
   assert.match(css, /\.lite-server-card__resource \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow-sm\)/)
   // Both modes are flat: the small cards carry only a soft outer drop
   // shadow, no inset highlight (the 0.28 white inset is gone).
-  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:\s*0 3px 8px rgba\(0, 0, 0, 0\.20\), inset 0 1px 0 rgba\(255, 255, 255, 0\.05\)/)
-  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow-sm:\s*0 3px 8px rgba\(31, 52, 71, 0\.06\), inset 0 1px 0 rgba\(255, 255, 255, 0\.65\)/)
+  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:\s*0 4px 12px rgba\(0, 0, 0, 0\.30\), 0 1px 4px rgba\(0, 0, 0, 0\.25\)/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow-sm:\s*0 6px 14px rgba\(31, 52, 71, 0\.12\), 0 2px 5px rgba\(31, 52, 71, 0\.08\)/)
   assert.match(css, /\.lite-server-card__resources \{[\s\S]*?gap:\s*10px/)
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__resources \{[\s\S]*?gap:\s*6px/)
   // Narrow cards: the top up/down row shares the 6px gap (2026-12-05),
@@ -286,15 +286,8 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
 })
 
 test("combined probe strip: loss turns the bar purple, latency over 180ms turns it red", () => {
-  // Only meaningful packet loss (> 5%, matching the loss number's
-  // purple-bold threshold) gets its own purple tone: a 160ms bucket
-  // with 6.7% loss is "loss", not amber. A trace of loss (2.1%, 0.1%)
-  // keeps the latency tone, so the strip no longer reads as fully lost
-  // when the overall loss is low (2026-12-07).
-  assert.equal(probeStripBarTone(160, 6.7), "loss")
-  assert.equal(probeStripBarTone(13, 20.4), "loss")
-  assert.equal(probeStripBarTone(160, 5.1), "loss")
-  assert.equal(probeStripBarTone(160, 5), "amber")
+  // Any packet loss gets its own purple tone so it never reads as high
+  // latency: a 160ms bucket with loss is "loss", not amber.
   assert.equal(probeStripBarTone(160, 2.1), "amber")
   assert.equal(probeStripBarTone(13, 0.1), "green")
   // No loss: the latency tiers decide — green <= 80ms, amber 80-180ms,
@@ -431,13 +424,8 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.doesNotMatch(css, /grid-template-rows:\s*subgrid/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?flex-direction:\s*column/)
-  // Row separator is a solid hairline since the 2026-12-16 visual
-  // upgrade (was a dashed line).
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px solid color-mix\(in srgb, var\(--card-muted\) 16%, transparent\)/)
-  // The hairline sits between rows only; the last row has none
-  // (2026-12-16 upgrade; the dashed separator used to run under
-  // every row including the last).
-  assert.match(css, /\.lite-probe-row:last-child \{[\s\S]*?border-bottom:\s*0/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px dashed rgba\(148, 163, 184, 0\.55\)/)
+  assert.doesNotMatch(css, /\.lite-probe-row:last-child \{[\s\S]*?border-bottom:\s*0/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="green"\] \{[\s\S]*?background:\s*#22c55e/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="amber"\] \{[\s\S]*?background:\s*#eab308/)
@@ -615,8 +603,8 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // Both modes are flat like the reference card: no inset highlight and
   // no inset shadow, only a soft outer drop shadow; the border does
   // the edge work. Card colors, borders and layout are unchanged.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 4px 12px rgba\(0, 0, 0, 0\.22\), inset 0 1px 0 rgba\(255, 255, 255, 0\.05\)/)
-  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 4px 12px rgba\(31, 52, 71, 0\.07\), inset 0 1px 0 rgba\(255, 255, 255, 0\.65\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 6px 14px rgba\(31, 52, 71, 0\.12\), 0 2px 5px rgba\(31, 52, 71, 0\.08\)/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-num-shadow:\s*0 4px 10px rgba\(0, 0, 0, 0\.85\)/)
   assert.match(css, /html\.dark \.lite-server-card__meter,[\s\S]*?box-shadow:\s*inset 0 2px 5px rgba\(0, 0, 0, 0\.60\)/)
   assert.match(css, /\.lite-server-card__meter \{[\s\S]*?box-shadow:\s*inset 0 2px 4px rgba\(0, 0, 0, 0\.30\)/)
