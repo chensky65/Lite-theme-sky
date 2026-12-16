@@ -120,7 +120,7 @@ test("homepage overview renders as flat sub-cards like the server cards", () => 
   assert.match(css, /\.lite-home-overview \{[\s\S]*?background: var\(--home-bg\)/)
   assert.match(css, /\.lite-home-overview \{[\s\S]*?box-shadow: var\(--home-inset-shadow\)/)
   assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-bg: #232f3f/)
-  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset: #131e2b/)
+  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset: #1c2b3d/)
   // Both modes are flat like the server cards (2026-12-05): no inset
   // highlight or inset shadow, only a soft outer drop shadow.
   assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
@@ -145,8 +145,8 @@ test("server detail panels render as raised 3D cards like the server cards", () 
   assert.match(css, /\.lite-panel \{[\s\S]*?border: 1px solid var\(--detail-inset-border\)/)
   assert.match(css, /\.lite-panel \{[\s\S]*?background: var\(--detail-inset\)/)
   assert.match(css, /\.lite-panel \{[\s\S]*?box-shadow: var\(--detail-inset-shadow\)/)
-  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset: #131e2b/)
-  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset-border: #1d2a3a/)
+  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset: #1c2b3d/)
+  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset-border: #2c405a/)
   assert.match(css, /\.lite-resource-metric__top b \{[\s\S]*?text-shadow: var\(--detail-num-shadow\)/)
   assert.match(css, /\.lite-speed-measure \{[\s\S]*?text-shadow: var\(--detail-num-shadow\)/)
   assert.match(css, /\.lite-monitor-summary__metrics strong \{[\s\S]*?text-shadow: var\(--detail-num-shadow\)/)
@@ -241,13 +241,13 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(css, /\.lite-server-card \{[\s\S]*?--card-bg:\s*#ffffff/)
   assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset:\s*#ffffff/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-bg:\s*#232f3f/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#131e2b/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#1c2b3d/)
   // Night B (2026-11-23): keep the dark sub-cards, strengthen the 3D
   // separation instead — brighter inset border and top highlight.
   // 3D softened 2026-12-05 at the user's request (weaker drop shadow and
   // top highlight, day and night). Both modes went flat 2026-12-05: no
   // inset highlight or inset shadow, only a soft outer drop shadow.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*#1d2a3a/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*#2c405a/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
   // Scheme C label colors reverted to the pre-C defaults on 2026-11-23:
   // labels read --card-secondary, totals read --card-muted; the night-only
@@ -288,7 +288,7 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(latency, /probeAccentIndex/)
   assert.doesNotMatch(latency, /packetFillTone/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px dashed rgba\(148, 163, 184, 0\.55\)/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px solid color-mix\(in srgb, var\(--card-muted\) 16%, transparent\)/)
   assert.match(css, /align-items: baseline/)
   assert.match(css, /#159C82/)
   assert.match(css, /#347DDF/)

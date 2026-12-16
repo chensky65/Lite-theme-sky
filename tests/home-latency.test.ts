@@ -424,7 +424,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.doesNotMatch(css, /grid-template-rows:\s*subgrid/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px dashed rgba\(148, 163, 184, 0\.55\)/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px solid color-mix\(in srgb, var\(--card-muted\) 16%, transparent\)/)
   assert.doesNotMatch(css, /\.lite-probe-row:last-child \{[\s\S]*?border-bottom:\s*0/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="green"\] \{[\s\S]*?background:\s*#22c55e/)

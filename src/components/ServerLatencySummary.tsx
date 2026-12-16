@@ -169,6 +169,7 @@ function TaskProbeRow({
             <span
               className="lite-probe-row__viz-loss"
               data-bad={summary.packetLoss !== null && summary.packetLoss > 5 ? "true" : "false"}
+              data-zero={summary.packetLoss === 0 ? "true" : "false"}
               title={`${lossLabel} ${packetLoss}`}
             >
               <span>{lossLabel}</span>
