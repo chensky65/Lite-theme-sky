@@ -161,12 +161,12 @@ export default function ServerCard({
             </span>
           </div>
           <div className="lite-server-card__net">
-            <div className="lite-server-card__net-cell min-w-0">
+            <div className="lite-server-card__net-cell lite-server-card__net-cell--up min-w-0">
               <span className="lite-server-card__rate-label lite-server-card__rate-label--up"><span>↑</span>{t("serverCard.upload")}</span>
               <SpeedValue text={formatSpeed(info.up)} />
               <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_out_transfer, info.name)}</span>
             </div>
-            <div className="lite-server-card__net-cell min-w-0">
+            <div className="lite-server-card__net-cell lite-server-card__net-cell--down min-w-0">
               <span className="lite-server-card__rate-label lite-server-card__rate-label--down"><span>↓</span>{t("serverCard.download")}</span>
               <SpeedValue text={formatSpeed(info.down)} />
               <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_in_transfer, info.name)}</span>

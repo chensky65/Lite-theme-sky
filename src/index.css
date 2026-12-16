@@ -181,8 +181,11 @@ html {
   --card-muted: #58707f;
   --card-line: #d5dfe8;
   --card-border: #d5dfe8;
+  /* Glass sub-panels (2026-12-16, option B): translucent wash over
+     the base card with a hairline border. Light mode keeps the white
+     sub-card and only softens its border. */
   --card-inset: #ffffff;
-  --card-inset-border: #d5dfe8;
+  --card-inset-border: rgba(15, 23, 42, 0.09);
   --card-track: #dbe2ec;
   --card-accent: #078dee;
   --card-traffic: #0d7cc2;
@@ -206,8 +209,8 @@ html {
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow; the border does the
      edge work. Card colors, borders and layout are unchanged. */
-  --card-inset-shadow: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08);
-  --card-inset-shadow-sm: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08);
+  --card-inset-shadow: 0 4px 12px rgba(31, 52, 71, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --card-inset-shadow-sm: 0 3px 8px rgba(31, 52, 71, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --card-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   --card-icon-shadow: drop-shadow(0 4px 7px rgba(31, 52, 71, 0.50));
   --card-name-shadow: 0 2px 3px rgba(31, 52, 71, 0.50), 0 6px 12px rgba(31, 52, 71, 0.35);
@@ -215,7 +218,9 @@ html {
   z-index: 0;
   overflow: visible;
   border: 1px solid var(--card-border);
-  border-radius: 14px;
+  /* Radius nesting 16 card / 12 sub-panel / 10 resource (2026-12-16
+     glass option B). */
+  border-radius: 16px;
   background: var(--card-bg);
   color: var(--card-text);
   box-shadow: var(--card-shadow);
@@ -231,8 +236,8 @@ html.dark .lite-server-card {
   --card-muted: #8ea2b5;
   --card-line: #1d2a3a;
   --card-border: #243447;
-  --card-inset: #131e2b;
-  --card-inset-border: #1d2a3a;
+  --card-inset: rgba(255, 255, 255, 0.035);
+  --card-inset-border: rgba(255, 255, 255, 0.06);
   --card-track: #475569;
   --card-accent: #58b7f5;
   --card-traffic: #58b7f5;
@@ -256,8 +261,8 @@ html.dark .lite-server-card {
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow; the border does the
      edge work. Card colors, borders and layout are unchanged. */
-  --card-inset-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.30);
-  --card-inset-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.30), 0 1px 4px rgba(0, 0, 0, 0.25);
+  --card-inset-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --card-inset-shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --card-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
   --card-icon-shadow: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.80));
   --card-name-shadow: 0 3px 6px rgba(0, 0, 0, 0.90), 0 8px 18px rgba(0, 0, 0, 0.70);
@@ -444,6 +449,16 @@ html.dark .lite-server-card__name {
   color: var(--card-muted);
 }
 
+/* Speed unit carries a wash of the direction color (2026-12-16
+   detail pass, item 5), echoing the up/down label. */
+.lite-server-card__net-cell--up .lite-server-card__speed small {
+  color: color-mix(in srgb, var(--card-up) 55%, var(--card-muted));
+}
+
+.lite-server-card__net-cell--down .lite-server-card__speed small {
+  color: color-mix(in srgb, var(--card-down) 55%, var(--card-muted));
+}
+
 .lite-server-card__rate-total {
   margin-top: 2px;
   font-size: 11.5px;
@@ -486,7 +501,7 @@ html.dark .lite-server-card__name {
   flex-direction: column;
   padding: 10px 12px;
   border: 1px solid var(--card-inset-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--card-inset);
   box-shadow: var(--card-inset-shadow-sm);
 }
@@ -527,9 +542,11 @@ html.dark .lite-server-card__name {
 
 .lite-server-card__resource-value small {
   margin-left: 2px;
-  font-size: 11px;
+  /* Percent sign smaller and quieter than the value (2026-12-16
+     detail pass, item 7). */
+  font-size: 9.5px;
   font-weight: 600;
-  color: var(--card-muted);
+  color: var(--card-faint);
 }
 
 .lite-server-card__resource .lite-server-card__meter {
@@ -551,6 +568,13 @@ html.dark .lite-server-card__name {
 html.dark .lite-server-card__meter,
 html.dark .lite-server-card__quota-meter {
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.60);
+}
+
+/* Resource meter track one notch lighter in dark mode (2026-12-16
+   detail pass, item 13), so a short fill still shows the bar's full
+   length. The traffic meter track is unchanged. */
+html.dark .lite-server-card__resource .lite-server-card__meter {
+  background: #5b6f82;
 }
 
 .lite-server-card__meter > span,
@@ -653,12 +677,19 @@ html.dark .lite-server-card__quota-meter {
   gap: 2px;
   padding: 0 1px;
   border: 0;
-  border-bottom: 1px dashed rgba(148, 163, 184, 0.55);
+  /* Solid hairline between rows (2026-12-16; was dashed). The user
+     kept only this and the strip-bar sheen from that day's visual
+     upgrade and reverted everything else. */
+  border-bottom: 1px solid color-mix(in srgb, var(--card-muted) 16%, transparent);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.lite-probe-row:last-child {
+  border-bottom: 0;
 }
 
 .lite-probe-row[data-accent="1"] {
@@ -932,10 +963,23 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 }
 
 .lite-probe-row__strip-wrap {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   min-width: 0;
   align-items: flex-end;
+}
+
+/* Faint baseline under the history bars (2026-12-16 detail pass,
+   item 2), so bar heights have a reference without adding a frame. */
+.lite-probe-row__strip-wrap::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--card-muted) 18%, transparent);
 }
 
 .lite-probe-row__viz-numbers {
@@ -964,7 +1008,7 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 .lite-probe-strip__bar {
   flex: 0 0 4px;
   min-width: 0;
-  border-radius: 1px;
+  border-radius: 2px;
   background: var(--card-line);
 }
 
@@ -998,6 +1042,15 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 .lite-probe-strip__bar[data-tone="empty"] {
   background: var(--card-muted);
   opacity: 0.55;
+}
+
+/* Sheen overlay for toned bars (2026-12-16), declared after the tone
+   rules so it layers over their solid colors. */
+.lite-probe-strip__bar[data-tone="green"],
+.lite-probe-strip__bar[data-tone="amber"],
+.lite-probe-strip__bar[data-tone="coral"],
+.lite-probe-strip__bar[data-tone="loss"] {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 55%);
 }
 
 .lite-probe-row__viz-delay {
@@ -1060,6 +1113,13 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
   font-weight: 700;
 }
 
+/* Zero loss reads quieter than any real loss (2026-12-16 detail
+   pass, item 1): a 0.0% row should not compete with the purple
+   >5% rows when scanning the card. */
+.lite-probe-row__viz-loss[data-zero="true"] {
+  color: color-mix(in srgb, var(--card-secondary) 52%, transparent);
+}
+
 /* Deleted: a capsule-era leftover set the return text to the row accent
    color in dark mode (teal/blue/purple/pink per row), so each return
    line showed up in a different tint. In the B scheme the return line
@@ -1119,7 +1179,9 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
   font-weight: 800;
 }
 
-.lite-server-card__quota-line .lite-server-card__quota-percent { color: var(--card-traffic); }
+/* Low usage reads neutral (2026-12-16 detail pass, item 8); the
+   amber/danger tones below still take over at high usage. */
+.lite-server-card__quota-line .lite-server-card__quota-percent { color: var(--card-secondary); }
 .lite-server-card__quota-percent.lite-server-card__tone--amber { color: var(--card-amber); }
 .lite-server-card__quota-percent.lite-server-card__tone--danger { color: var(--card-danger); }
 
