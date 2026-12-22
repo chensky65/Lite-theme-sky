@@ -33,9 +33,9 @@ test("status dot is a breathing green dot before the name, red and static offlin
   // (box-shadow) that expands and fades — not a scaling dot.
   assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*12px/)
   assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?background:\s*#00bc7d/)
-  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?animation:\s*lite-status-breathe 2\.4s ease-in-out infinite/)
-  assert.match(css, /@keyframes lite-status-breathe \{[\s\S]*?box-shadow:\s*0 0 6px 2px rgba\(0, 188, 125, 0\.45\)/)
-  assert.match(css, /@keyframes lite-status-breathe \{[\s\S]*?box-shadow:\s*0 0 14px 5px rgba\(0, 188, 125, 0\.15\)/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?animation:\s*none/)
+  assert.doesNotMatch(css, /lite-status-breathe/)
+  
   assert.doesNotMatch(css, /transform:\s*scale\(1\.35\)/)
   // Offline: red dot, static (a breathing red dot is too harsh).
   assert.match(css, /\.lite-server-card__status-dot--offline \{[\s\S]*?background:\s*#ff5630/)

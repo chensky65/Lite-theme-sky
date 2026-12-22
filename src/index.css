@@ -181,8 +181,10 @@ html {
   --card-muted: #46586a;
   --card-line: #d5dfe8;
   --card-border: #d5dfe8;
-  --card-inset: #edf1f5;
+  --card-inset: #f2f5f8;
   --card-probe-row: #e2eaf1;
+  --card-probe-divider: rgba(31, 52, 71, 0.12);
+  --card-probe-frame: rgba(31, 52, 71, 0.20);
   --card-inset-border: #d5dfe8;
   --card-track: #dbe2ec;
   --card-accent: #078dee;
@@ -203,15 +205,15 @@ html {
   --card-chip-bg: #fdeef1;
   --card-chip-border: #f3c3cd;
   --card-chip-text: #c23354;
-  --card-shadow: 0 16px 38px rgba(31, 52, 71, 0.16);
+  --card-shadow: none;
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow; the border does the
      edge work. Card colors, borders and layout are unchanged. */
-  --card-inset-shadow: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
-  --card-inset-shadow-sm: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
-  --card-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
-  --card-icon-shadow: drop-shadow(0 4px 7px rgba(31, 52, 71, 0.50));
-  --card-name-shadow: 0 2px 3px rgba(31, 52, 71, 0.50), 0 6px 12px rgba(31, 52, 71, 0.35);
+  --card-inset-shadow: none;
+  --card-inset-shadow-sm: none;
+  --card-num-shadow: none;
+  --card-icon-shadow: none;
+  --card-name-shadow: none;
   position: relative;
   z-index: 0;
   overflow: visible;
@@ -227,14 +229,16 @@ html {
 
 html.dark .lite-server-card {
   /* B 蓝灰渐变底卡 (2026-12-18): 上亮下暗, 子板块 #182636 */
-  --card-bg: linear-gradient(180deg, #26364a, #1e2c3e);
+  --card-bg: #223349;
   --card-text: #ffffff;
   --card-secondary: #c4cdd5;
   --card-muted: #9db4c6;
   --card-line: #1d2a3a;
   --card-border: #31465e;
-  --card-inset: #182636;
+  --card-inset: #1b2a3d;
   --card-probe-row: #121f2e;
+  --card-probe-divider: rgba(255, 255, 255, 0.08);
+  --card-probe-frame: rgba(255, 255, 255, 0.14);
   --card-inset-border: rgba(0, 0, 0, 0.35);
   --card-track: #475569;
   --card-accent: #58b7f5;
@@ -255,15 +259,15 @@ html.dark .lite-server-card {
   --card-chip-bg: rgba(242, 112, 138, 0.12);
   --card-chip-border: rgba(242, 112, 138, 0.28);
   --card-chip-text: #f2708a;
-  --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --card-shadow: none;
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow; the border does the
      edge work. Card colors, borders and layout are unchanged. */
-  --card-inset-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --card-inset-shadow-sm: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --card-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
-  --card-icon-shadow: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.80));
-  --card-name-shadow: 0 3px 6px rgba(0, 0, 0, 0.90), 0 8px 18px rgba(0, 0, 0, 0.70);
+  --card-inset-shadow: none;
+  --card-inset-shadow-sm: none;
+  --card-num-shadow: none;
+  --card-icon-shadow: none;
+  --card-name-shadow: none;
 }
 
 .lite-server-card__frame {
@@ -289,7 +293,7 @@ html.dark .lite-server-card__hero {
      and the two must share the same side inset or the rows' outer
      edges don't line up. Top padding 8px (2026-12-05): the card's
      top/bottom spacing matches the 8px gap between blocks. */
-  padding: 8px 12px 0;
+  padding: 12px 16px 0;
   background: var(--card-bg);
 }
 
@@ -305,12 +309,7 @@ html.dark .lite-server-card__hero {
   font-weight: 700;
   line-height: 24px;
   letter-spacing: -0.32px;
-  background: linear-gradient(180deg, #475569 0%, #0f172a 55%, #020617 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 2px 2px rgba(31, 52, 71, 0.25));
+  color: var(--card-text);
 }
 
 .lite-server-card__uptime {
@@ -321,10 +320,7 @@ html.dark .lite-server-card__hero {
 }
 
 html.dark .lite-server-card__name {
-  background: none;
-  -webkit-text-fill-color: #ffffff;
   color: #ffffff;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
 /* Country flag and OS logo: both float with a drop shadow, so they read
@@ -332,7 +328,6 @@ html.dark .lite-server-card__name {
    top highlight and bottom shade, so it reads as a glossy 3D badge. */
 .lite-server-card__flag {
   filter: var(--card-icon-shadow);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(0, 0, 0, 0.28);
 }
 
 .lite-server-card__os-badge svg {
@@ -366,7 +361,7 @@ html.dark .lite-server-card__name {
   align-self: center;
   border-radius: 999px;
   background: #00bc7d;
-  animation: lite-status-breathe 2.4s ease-in-out infinite;
+  animation: none;
 }
 
 .lite-server-card__status-dot--offline {
@@ -374,35 +369,39 @@ html.dark .lite-server-card__name {
   animation: none;
 }
 
-@keyframes lite-status-breathe {
-  0%, 100% {
-    box-shadow: 0 0 6px 2px rgba(0, 188, 125, 0.45);
-  }
-  50% {
-    box-shadow: 0 0 14px 5px rgba(0, 188, 125, 0.15);
-  }
+
+/* Overview block (2026-12-22, user): upload/download on top,
+   resources 2x2 below, merged straight into the base card — no
+   sub-card frame or fill, one hairline under the block separates
+   it from network quality. Fewer layers. */
+.lite-server-card__overview {
+  /* Divider runs edge to edge (2026-12-22, user: 板块间隔直接出头):
+     negative inline margin cancels the body padding, inline padding
+     puts the content back on the 16px line. */
+  margin: 0 -16px;
+  padding: 14px 16px 16px;
+  border: none;
+  border-bottom: 1px solid var(--card-probe-divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-/* Network: upload and download as two separate rounded sub-cards,
-   one content per block, inset from the card edges like the traffic card. */
 .lite-server-card__net {
   display: flex;
-  gap: 10px;
-  /* 8px (2026-12-05): the gap under the name row matches the 8px gap
-     between blocks. */
-  margin-top: 8px;
+  gap: 28px;
 }
 
 .lite-server-card__net-cell {
   position: relative;
   flex: 1;
   min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--card-inset-border);
-  border-radius: 12px;
-  background: var(--card-inset);
-  box-shadow: var(--card-inset-shadow);
-  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .lite-server-card__net-cell > * {
@@ -471,70 +470,61 @@ html.dark .lite-server-card__name {
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   /* 18px/12px → 12px/10px (2026-12-05), bottom 10px → 8px
      (2026-12-05): the user felt the gap between the card edge and the
      inner panels was too wide, and the top/bottom spacing should match
      the 8px gap between blocks. Keep the narrow override below in
      sync. */
-  padding: 8px 12px 8px;
+  padding: 0 16px 12px;
 }
 
-/* System strip: CPU / memory / storage / load as four separate floating
-   mini-cards, each with an icon, a large number and a thin bar in a
-   fixed per-resource color. */
+/* Resources inside the overview sub-card: 2x2, name left, value
+   right, bar full column width below; no mini-card frame. */
 .lite-server-card__resources {
   display: grid;
   flex: none;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 28px;
+  margin-top: 18px;
   padding: 0;
   border: none;
   background: transparent;
-  box-shadow: none;
+  box-shadow: var(--card-inset-shadow);
 }
 
 .lite-server-card__resource {
   display: flex;
   min-width: 0;
-  height: 74px;
   flex-direction: column;
-  padding: 9px 12px;
-  border: 1px solid var(--card-inset-border);
-  border-radius: 12px;
-  background: var(--card-inset);
-  box-shadow: var(--card-inset-shadow-sm);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: var(--card-inset-shadow);
+}
+
+.lite-server-card__resource-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
 }
 
 .lite-server-card__resource-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  min-width: 0;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 16px;
-  color: var(--card-secondary);
-}
-
-.lite-server-card__resource-icon {
-  color: var(--card-muted) !important;
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-}
-
-.lite-server-card__resource-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  color: var(--card-text);
 }
 
 .lite-server-card__resource-value {
   font-variant-numeric: tabular-nums;
   display: block;
-  margin-top: 3px;
-  font-size: 20px;
+  flex: none;
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.5px;
@@ -550,7 +540,8 @@ html.dark .lite-server-card__name {
 }
 
 .lite-server-card__resource .lite-server-card__meter {
-  margin-top: auto;
+  height: 5px;
+  margin-top: 7px;
 }
 
 .lite-server-card__meter {
@@ -562,12 +553,6 @@ html.dark .lite-server-card__name {
      track color reads against the card, so the bar's full length is
      visible at a glance. */
   background: var(--card-track);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.30);
-}
-
-html.dark .lite-server-card__meter,
-html.dark .lite-server-card__quota-meter {
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.60);
 }
 
 .lite-server-card__meter > span,
@@ -575,30 +560,26 @@ html.dark .lite-server-card__quota-meter {
   display: block;
   height: 100%;
   border-radius: inherit;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 /* The fill glows softly in its own color, like a lit strip, so the bar
    reads clearly without growing taller. */
-.lite-server-card__fill--accent { background: var(--card-accent); filter: drop-shadow(0 0 4px var(--card-accent)); }
-.lite-server-card__fill--traffic { background: var(--card-traffic); filter: drop-shadow(0 0 4px var(--card-traffic)); }
-.lite-server-card__fill--amber { background: var(--card-amber); filter: drop-shadow(0 0 4px var(--card-amber)); }
-.lite-server-card__fill--danger { background: var(--card-danger); filter: drop-shadow(0 0 4px var(--card-danger)); }
+.lite-server-card__fill--accent { background: var(--card-accent); }
+.lite-server-card__fill--traffic { background: var(--card-traffic); }
+.lite-server-card__fill--amber { background: var(--card-amber); }
+.lite-server-card__fill--danger { background: var(--card-danger); }
 
-/* Network quality as one rounded sub-card, one content per block, inset
-   from the card edges like the traffic card. The header and the probe
-   rows live inside it; the old dashed frame around the rows is gone. */
+/* Network quality block (2026-12-22, user): the title row stays
+   outside the frame; only the four probe rows keep their own
+   sub-card frame, while the overview and bottom blocks stay
+   merged into the base card with edge-to-edge hairlines. */
 .lite-server-card__quality {
+  margin: 12px 0;
   display: flex;
   min-width: 0;
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  padding: 6px 14px 10px;
-  border: 1px solid var(--card-inset-border);
-  border-radius: 12px;
-  background: var(--card-inset);
-  box-shadow: var(--card-inset-shadow);
 }
 
 .lite-server-card__quality-title {
@@ -606,7 +587,7 @@ html.dark .lite-server-card__quota-meter {
   flex: none;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  padding: 0 2px 8px;
   font-size: 13.5px;
   font-weight: 700;
   line-height: 20px;
@@ -649,35 +630,109 @@ html.dark .lite-server-card__quota-meter {
   color: var(--card-muted);
 }
 
-/* Probe rows are individual sub-cards one shade deeper than the
-   quality block (2026-12-22), 44px tall with a 6px gap. */
+/* Probe rows sit inside the quality sub-card under its title:
+   dividers run the sub-card's inner width and meet its sides, the
+   last row's bottom line is the sub-card's own bottom edge (no
+   double line), and a 3px status bar sits at the sub-card's left
+   inner edge. Row height 48px keeps the rows the same height as
+   the old 44px sub-cards plus their 6px gaps (4*48 = 192 vs
+   4*44+3*6 = 194). */
 .lite-server-card__probes {
   display: flex;
   min-width: 0;
   flex: 0 0 auto;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   margin-top: auto;
+  overflow: hidden;
+  border: 1px solid var(--card-probe-frame);
+  border-radius: 12px;
+  /* Same fill as the base card; only the frame sets it apart
+     (2026-12-22, user). */
+  background: var(--card-bg);
+  box-shadow: none;
 }
 
 .lite-probe-row {
   --probe-accent: #159C82;
   --probe-chip: #EAF7F3;
+  position: relative;
   display: flex;
   width: 100%;
   min-width: 0;
-  height: 44px;
+  height: 56px;
   box-sizing: border-box;
   align-items: center;
-  gap: 2px;
-  padding: 0 6px;
-  border: 1px solid var(--card-inset-border);
-  border-radius: 10px;
-  background: var(--card-probe-row);
+  gap: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* Divider under every row except the last, running the full inner
+   width of the frame and meeting its sides; the last row's bottom
+   line is the frame's bottom edge itself. */
+.lite-probe-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--card-probe-divider);
+}
+
+/* Last row drops its divider: the frame's bottom edge is the
+   closing line, so there is no double line. */
+.lite-probe-row:last-child::after {
+  display: none;
+}
+
+/* Status bar at the front of the row, flush with the frame's left
+   inner edge, inset 11px top and bottom (34px tall in the 56px row,
+   vertically centred) so it does not span the full row height and
+   consecutive bars read as separate rows. The color follows the
+   latency tier only: green <= 80ms, amber <= 180ms, coral above
+   180ms. Packet loss never turns it purple. */
+.lite-probe-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--card-nodata);
+}
+
+.lite-probe-row[data-edge="green"]::before {
+  background: #22c55e;
+}
+
+.lite-probe-row[data-edge="amber"]::before {
+  background: #eab308;
+}
+
+.lite-probe-row[data-edge="coral"]::before {
+  background: #ef4444;
+}
+
+/* Light mode edge bars match the deeper light strip colors. */
+html:not(.dark) .lite-probe-row[data-edge="green"]::before {
+  background: #16a34a;
+}
+
+html:not(.dark) .lite-probe-row[data-edge="amber"]::before {
+  background: #d97706;
+}
+
+html:not(.dark) .lite-probe-row[data-edge="coral"]::before {
+  background: #dc2626;
 }
 
 .lite-probe-row[data-accent="1"] {
@@ -701,91 +756,32 @@ html.dark .lite-server-card__quota-meter {
   border-radius: 8px;
 }
 
-/* Probe main: no tile, no dark card — the operator logo sits directly on
-   the sub-card, 84px wide and 34px tall, so the row stays at its original
-   39px height. The name sits on top and the return line below it on the
-   right, both left-aligned in one 52px column so their left edges line
-   up on one vertical line. The column is sized to the longest content
-   (the name "电信 V4" at 14px bold is about 49px; "CN2 GIA" at 9px is
-   about 43px with its dot), so the full text shows with no ellipsis
-   and almost no dead space before the history strip: the old 72px
-   column (sized for the removed "· 精品" suffix) left about 23px of
-   empty column, and the 56px column still left about 7px. The gap to
-   the viz is a tight 2px (moved forward from 4px so two more bars
-   fit) and the row padding is 6px on each side, so the logo and the
-   numbers sit a clear, equal distance from the sub-card edges on
-   every card width and in both themes. The empty band between the
-   end of the text and the strip is about 7px. */
+/* Probe main (2026-12-22, user reference): name and return badge on
+   one line, history strip below the name, no operator logo. The
+   numbers column sits at the far right. */
 .lite-probe-row__main {
   display: flex;
-  width: 84px;
-  flex: 0 0 84px;
+  flex: 1 1 auto;
+  min-width: 0;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: 34px;
-  gap: 1px;
+  gap: 5px;
 }
 
-/* The operator column: transparent, no border, no shadow, no gradient.
-   The logo is on the left spanning both rows, the name on top and the
-   return line below it on the right. A row with no return route has no
-   return line, so the name spans both rows and sits vertically centered
-   with the logo. */
-.lite-probe-row__main-group {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: 8px;
-  row-gap: 1px;
-  align-items: center;
-  box-sizing: border-box;
-  width: 84px;
-  min-height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.lite-probe-row__logo {
-  grid-column: 1;
-  grid-row: 1 / 3;
+.lite-probe-row__head {
   display: flex;
-  width: 24px;
-  height: 24px;
+  min-width: 0;
   align-items: center;
-  justify-content: center;
-}
-
-.lite-probe-row__logo svg {
-  display: block;
-  width: 24px;
-  height: 24px;
-}
-
-/* A row with no return route has no return line below the name, so the name
-   spans both grid rows and sits vertically centered with the logo. */
-.lite-probe-row[data-return="false"] .lite-probe-row__name {
-  grid-row: 1 / 3;
-}
-
-/* Single strip (no packet loss): the name column stays a fixed 84px and
-   the viz stays one strip wide. */
-.lite-probe-row[data-loss="false"] .lite-probe-row__main {
-  flex: 0 0 84px;
+  gap: 8px;
 }
 
 .lite-probe-row__name {
-  grid-column: 2;
-  grid-row: 1;
   overflow: hidden;
-  width: 52px;
   min-width: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 18px;
   color: #0f172a;
   text-align: left;
   text-overflow: ellipsis;
@@ -796,77 +792,49 @@ html.dark .lite-probe-row__name {
   color: var(--card-text);
 }
 
-/* Return line: no capsule, no gradient, no tier word — a 6px dot in the
-   tier color plus 9px text (the line name only, e.g. "CN2 GIA"), left-
-   aligned in the same 52px column as the name, so every row's dot sits
-   on one vertical line and every return text starts on the same line.
-   The tier is shown by the dot/text color only. The column is wide
-   enough for the longest line, so the full text shows with no ellipsis.
-   A row with no return route renders no line, leaving the bottom of the
-   column empty. */
+/* Return badge: small capsule beside the name, tier-tinted fill,
+   tier-colored text (premium gold, optimized blue, regular gray,
+   internal solid blue with white text like the reference). */
 .lite-probe-row__return {
-  grid-column: 2;
-  grid-row: 2;
-  display: flex;
-  overflow: hidden;
-  width: 52px;
-  max-width: 52px;
-  min-width: 52px;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 3px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 11px;
-  color: #64748b;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.lite-probe-row__return-dot {
+  display: inline-flex;
   flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #64748b;
+  align-items: center;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--card-secondary) 16%, transparent);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 15px;
+  color: #64748b;
+  white-space: nowrap;
 }
 
 .lite-probe-row__return-text {
-  overflow: hidden;
-  min-width: 0;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Return text reads bolder in Chinese (weight 700), regular weight 600. */
 html[lang="zh-CN"] .lite-probe-row__return,
 html[lang="zh-TW"] .lite-probe-row__return {
   font-weight: 700;
 }
 
-/* Return dot colors per tier: gold for premium, blue for optimized,
-   gray for regular, green for the internal network. The selectors are
-   scoped to the probe main column so they win over any dark-mode
-   return-line rules. */
-.lite-probe-row__main .lite-probe-row__return[data-quality="premium"] .lite-probe-row__return-dot {
-  background: #d2ab4f;
+.lite-probe-row__main .lite-probe-row__return[data-quality="premium"] {
+  background: color-mix(in srgb, #d2ab4f 22%, transparent);
 }
 
-.lite-probe-row__main .lite-probe-row__return[data-quality="optimized"] .lite-probe-row__return-dot {
-  background: #3b82f6;
+.lite-probe-row__main .lite-probe-row__return[data-quality="optimized"] {
+  background: color-mix(in srgb, #3b82f6 18%, transparent);
 }
 
-.lite-probe-row__main .lite-probe-row__return[data-quality="regular"] .lite-probe-row__return-dot {
-  background: #64748b;
+.lite-probe-row__main .lite-probe-row__return[data-quality="internal"] {
+  background: #2563eb;
+  color: #ffffff;
 }
 
-.lite-probe-row__main .lite-probe-row__return[data-quality="internal"] .lite-probe-row__return-dot {
-  background: #22c55e;
+html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"] {
+  background: #2563eb;
+  color: #ffffff;
 }
 
 /* Return text is a plain solid color per tier (the foil gradients were
@@ -912,16 +880,9 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"]
   color: #22c55e;
 }
 
-html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="premium"] .lite-probe-row__return-dot {
-  background: #f3c923;
-}
-
-html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="optimized"] .lite-probe-row__return-dot {
-  background: #60a5fa;
-}
-
-html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] .lite-probe-row__return-dot {
-  background: #94a3b8;
+.lite-probe-row__main .lite-probe-row__return[data-quality="internal"] .lite-probe-row__return-text,
+html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"] .lite-probe-row__return-text {
+  color: #ffffff;
 }
 
 /* Probe viz: the history strip on the left, the numbers in a fixed
@@ -943,16 +904,16 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
    the viz gap (8px to 4px) and the numbers min-width (68px to 60px). */
 .lite-probe-row__viz {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 0 auto;
   min-width: 0;
   flex-direction: row;
   align-items: center;
-  gap: 3px;
 }
 
 .lite-probe-row__strip-wrap {
   display: flex;
-  flex: 1 1 0;
+  width: 100%;
+  flex: 0 0 auto;
   min-width: 0;
   align-items: flex-end;
 }
@@ -960,11 +921,12 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 .lite-probe-row__viz-numbers {
   display: flex;
   flex: 0 0 auto;
-  /* Fixed 63px (2026-12-05): the carrier delay text ("143.60 ms") is
-     ~62px wide, so 63px still fits it and frees 4px for the strip —
-     one more probe bar per row. Do not shrink below 63px or the
-     delay text clips. */
-  width: 67px;
+  /* Fixed 71px (2026-12-22): widest delay text ("999.99 ms" at 17px)
+     measures ~67px and widest loss text ~66px, so 71px fits both and
+     frees 15px from the old 86px column for the strip — three more
+     4px bars at 1px gap (49 -> 52 on a 394px card, strip 244 -> 259px).
+     Do not shrink below 71px or the delay text clips. */
+  width: 71px;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
@@ -984,27 +946,18 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 
 .lite-probe-strip__bar {
   position: relative;
-  flex: 0 0 4px;
+  flex: 0 0 3px;
   min-width: 0;
   overflow: hidden;
   border-radius: 2px 2px 0 0;
   background: var(--card-line);
 }
 
-/* Sheen (2026-12-16): white gradient wash from the bar top, like
-   light catching glass. */
-.lite-probe-strip__bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
-}
-
-/* Empty slot for a missing history bucket (2026-12-05): same 4px pitch
+/* Empty slot for a missing history bucket (2026-12-05): same 3px pitch
    as a bar, but fully transparent, so a row with fewer buckets shows
    blank space at the front instead of fewer bars. */
 .lite-probe-strip__blank {
-  flex: 0 0 4px;
+  flex: 0 0 3px;
   min-width: 0;
 }
 
@@ -1050,21 +1003,22 @@ html:not(.dark) .lite-probe-strip__bar[data-tone="loss"] {
   background: #9333ea;
 }
 
-/* Light-mode delay numbers run deeper than the bars (2026-12-17,
-   scheme A) so bar and number do not compete at one brightness. */
+/* Light-mode delay numbers use the deepened light tier colors, the
+   same as the light bars (2026-12-22, user: latency number color
+   back to the old tier logic). */
 html:not(.dark) .lite-probe-row__viz-delay b[data-tone="green"] {
-  color: var(--card-text);
+  color: #16a34a;
 }
 
 html:not(.dark) .lite-probe-row__viz-delay b[data-tone="amber"] {
-  color: var(--card-text);
+  color: #d97706;
 }
 
 html:not(.dark) .lite-probe-row__viz-delay b[data-tone="coral"] {
   color: #dc2626;
 }
 
-html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] {
+html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] b {
   color: #9333ea;
 }
 
@@ -1075,17 +1029,38 @@ html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] {
   white-space: nowrap;
 }
 
+/* Hierarchy (2026-12-22): the latency value is the row's primary
+   number (14px, tier color), the ms unit is secondary in size
+   (10px) but theme primary text color, packet loss below stays
+   secondary. */
 .lite-probe-row__viz-delay b {
-  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 15px;
+  line-height: 20px;
   letter-spacing: -0.3px;
   color: var(--card-text);
   text-shadow: var(--card-num-shadow);
 }
 
-.lite-probe-row__viz-delay b[data-tone="green"] {
+.lite-probe-row__viz-delay-unit {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--card-text);
+}
+
+/* Delay number color follows the latency tiers, same as the bars
+   (2026-12-22, user: back to the old logic, undoing the de-noised
+   main-text color): green <= 80ms, amber <= 180ms, coral above. */
+.lite-probe-row__viz-delay b[data-tone="green"] {
+  color: #22c55e;
+}
+
+.lite-probe-row__viz-delay b[data-tone="amber"] {
+  color: #eab308;
 }
 
 .lite-probe-row__viz-delay b[data-tone="coral"] {
@@ -1094,12 +1069,6 @@ html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] {
 
 .lite-probe-row__viz-delay b[data-tone="empty"] {
   color: var(--card-muted);
-}
-
-/* Amber delay number: #d97706 in day mode (readable on the light card),
-   back to #eab308 in dark mode (bright enough on the dark card). */
-html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
-  color: var(--card-text);
 }
 
 /* Packet loss is a normal number (var(--card-secondary)) at 5.0% and
@@ -1119,6 +1088,13 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
   text-shadow: var(--card-num-shadow);
 }
 
+/* Loss label is the quietest text in the row; only the percent
+   carries weight/color (hierarchy, 2026-12-22). */
+.lite-probe-row__viz-loss > span {
+  font-size: 9px;
+  opacity: 0.75;
+}
+
 .lite-probe-row__viz-loss b {
   font-weight: inherit;
 }
@@ -1128,7 +1104,7 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
   color: color-mix(in srgb, var(--card-secondary) 42%, transparent);
 }
 
-.lite-probe-row__viz-loss[data-bad="true"] {
+.lite-probe-row__viz-loss[data-bad="true"] b {
   color: #a855f7;
   font-weight: 700;
 }
@@ -1146,21 +1122,24 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
 .lite-server-card__tone--amber { color: var(--card-amber); }
 .lite-server-card__tone--danger { color: var(--card-danger); }
 
-/* Bottom: traffic progress-bar card on top, billing card below. The two
-   rows stack (one row could not hold traffic + billing on a narrow card). */
+/* Bottom block (2026-12-22, user): traffic and billing merged
+   straight into the base card — no sub-card frame or fill, split
+   by a full-width hairline. Fewer layers. */
 .lite-server-card__bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  border: none;
+  /* Hairline above the traffic block, edge to edge like the other
+     section dividers (2026-12-22, user). */
+  border-top: 1px solid var(--card-probe-divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .lite-server-card__traffic-card {
-  padding: 12px 16px;
-  border: 1px solid var(--card-inset-border);
-  border-radius: 12px;
-  background: var(--card-inset);
-  box-shadow: var(--card-inset-shadow);
+  padding: 12px 0;
 }
 
 .lite-server-card__quota {
@@ -1196,18 +1175,12 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
 .lite-server-card__quota-percent.lite-server-card__tone--amber { color: var(--card-amber); }
 .lite-server-card__quota-percent.lite-server-card__tone--danger { color: var(--card-danger); }
 
-/* Traffic bar: 8px tall so the usage reads at a glance. The usage line
-   above has a 16px line-height but its glyphs are only ~12px, leaving
-   ~3px of blank space below the text, so the bar uses a 5px top margin
-   to make the visible gap above the bar match the 8px below it (the
-   meta line's margin-top). */
 .lite-server-card__quota-meter {
   height: 8px;
   margin: 5px 0 0;
   overflow: hidden;
   border-radius: 999px;
   background: var(--card-track);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.30);
 }
 
 .lite-server-card__quota-meta {
@@ -1221,17 +1194,22 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
   color: var(--card-muted);
 }
 
+/* Billing row: the middle hairline between traffic and billing
+   overhangs edge to edge to the card sides (2026-12-22, user),
+   like the other section dividers. Negative margins cancel the
+   bottom block's side padding; padding restores content inset. */
+.lite-server-card__traffic-card + .lite-server-card__footer {
+  border-top: 1px solid var(--card-probe-divider, var(--card-border));
+}
+
 .lite-server-card__footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   column-gap: 10px;
   row-gap: 6px;
-  padding: 10px 16px;
-  border: 1px solid var(--card-inset-border);
-  border-radius: 12px;
-  background: var(--card-inset);
-  box-shadow: var(--card-inset-shadow);
+  margin: 0 -16px;
+  padding: 10px 16px 2px;
   line-height: 20px;
 }
 
@@ -1249,20 +1227,20 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
 .lite-server-card__footer-price {
   display: inline-flex;
   align-items: baseline;
-  color: var(--card-text);
-  /* 28px → 24px (2026-12-05): the user asked for the footer price
-     slightly smaller. */
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 22px;
-  letter-spacing: -0.8px;
+  /* Yearly price is secondary info: smaller and dimmer
+     (2026-12-22, user). */
+  color: var(--card-muted);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: -0.4px;
   white-space: nowrap;
 }
 
 .lite-server-card__footer-price small {
   margin-left: 2px;
-  color: var(--card-muted);
-  font-size: 12px;
+  color: var(--card-faint);
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0;
@@ -1279,8 +1257,6 @@ html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
 .lite-server-card__bill--stacked .lite-server-card__footer-rule {
   align-self: stretch;
   height: auto;
-  margin-top: 1px;
-  margin-bottom: 1px;
 }
 
 .lite-server-card__bill--stacked .lite-server-card__footer-days,
@@ -1318,40 +1294,23 @@ html.dark .lite-server-card__footer-extra {
   color: var(--card-danger);
 }
 
+/* Bandwidth (2026-12-22 redesign): plain text readout, no capsule —
+   gauge icon in muted tone, value in main text, unit follows. */
 .lite-server-card__bandwidth {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  margin-left: auto;
+  gap: 5px;
   max-width: 100%;
-  min-width: 72px;
-  padding: 3px 7px;
-  border: 1px solid rgba(219, 39, 119, 0.35);
-  border-radius: 999px;
-  background: rgba(236, 72, 153, 0.12);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
-  color: #be185d;
+  color: var(--card-text);
   white-space: nowrap;
 }
 
 .lite-server-card__bandwidth svg {
-  width: 9px;
-  height: 9px;
-  color: #be185d;
-}
-
-/* Dark mode keeps the deep burgundy so the badge stays subdued on the
-   dark card; light mode uses the medium pink above. */
-html.dark .lite-server-card__bandwidth {
-  border-color: rgba(242, 112, 138, 0.45);
-  background: rgba(190, 60, 100, 0.22);
-  color: #f2a0b5;
-}
-
-html.dark .lite-server-card__bandwidth svg {
-  color: #f2a0b5;
+  width: 14px;
+  height: 14px;
+  color: var(--card-muted);
 }
 
 @container server-card (max-width: 399px) {
@@ -1359,7 +1318,7 @@ html.dark .lite-server-card__bandwidth svg {
     /* Horizontal padding 12px, same as the body (2026-12-05). Top
        padding 8px: same as the base rule, matching the 8px gap
        between blocks. */
-    padding: 8px 12px 0;
+    padding: 10px 12px 0;
   }
 
   .lite-server-card__name {
@@ -1367,12 +1326,36 @@ html.dark .lite-server-card__bandwidth svg {
   }
 
   .lite-server-card__body {
-    /* Same tightened padding as the base rule (2026-12-05). */
-    padding: 8px 12px 8px;
+    padding: 0 12px 10px;
+  }
+
+  .lite-server-card__overview {
+    margin: 0 -12px;
+    padding: 12px 12px 14px;
+  }
+
+  .lite-server-card__quality {
+    margin: 10px 0;
+  }
+
+  .lite-server-card__bottom {
+    margin: 0 -12px;
+  }
+
+  .lite-server-card__bottom {
+    padding: 0 12px;
+  }
+
+  .lite-server-card__quality-title {
+    padding: 0 2px 8px;
+  }
+
+  .lite-probe-row {
+    padding: 0 12px;
   }
 
   .lite-server-card__net-cell {
-    padding: 10px 12px;
+    padding: 0;
   }
 
   .lite-server-card__net-cell .lite-server-card__speed {
@@ -1380,7 +1363,8 @@ html.dark .lite-server-card__bandwidth svg {
   }
 
   .lite-server-card__resources {
-    gap: 6px;
+    gap: 14px 16px;
+    margin-top: 16px;
   }
 
   /* Narrow cards: the top up/down row must use the same 6px gap as the
@@ -1388,16 +1372,28 @@ html.dark .lite-server-card__bandwidth svg {
      sit 2px outside the four boxes' inner edges and the rows look
      misaligned. Base gap is 10px for both rows. */
   .lite-server-card__net {
-    gap: 6px;
+    gap: 16px;
   }
 
   .lite-server-card__resource {
-    padding: 8px 4px;
+    padding: 0;
   }
 
   .lite-server-card__resource-value {
-    font-size: 18px;
+    font-size: 16px;
   }
+
+  /* Bottom side padding is 12px here, so the middle divider's
+     overhang follows suit. */
+  .lite-server-card__footer {
+    margin: 0 -12px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+}
+
+@container server-card (max-width: 359px) {
 }
 
 .server-info section.rounded-lg {
@@ -1410,42 +1406,26 @@ html.dark .lite-server-card__bandwidth svg {
 .lite-server-card[data-online="true"]:focus-visible {
   z-index: 1;
   border-color: rgba(34, 197, 94, 0.22) !important;
-  box-shadow:
-    0 0 10px rgba(34, 197, 94, 0.18),
-    0 0 28px rgba(34, 197, 94, 0.11),
-    0 0 56px rgba(34, 197, 94, 0.06),
-    0 0 88px rgba(34, 197, 94, 0.03);
+  box-shadow: none;
 }
 
 .lite-server-card[data-online="false"]:hover,
 .lite-server-card[data-online="false"]:focus-visible {
   z-index: 1;
   border-color: rgba(255, 86, 48, 0.22) !important;
-  box-shadow:
-    0 0 10px rgba(255, 86, 48, 0.18),
-    0 0 28px rgba(255, 86, 48, 0.11),
-    0 0 56px rgba(255, 86, 48, 0.06),
-    0 0 88px rgba(255, 86, 48, 0.03);
+  box-shadow: none;
 }
 
 html.dark .lite-server-card[data-online="true"]:hover,
 html.dark .lite-server-card[data-online="true"]:focus-visible {
   border-color: rgba(34, 197, 94, 0.45) !important;
-  box-shadow:
-    0 0 12px rgba(34, 197, 94, 0.26),
-    0 0 32px rgba(34, 197, 94, 0.16),
-    0 0 64px rgba(34, 197, 94, 0.10),
-    0 0 96px rgba(34, 197, 94, 0.05);
+  box-shadow: none;
 }
 
 html.dark .lite-server-card[data-online="false"]:hover,
 html.dark .lite-server-card[data-online="false"]:focus-visible {
   border-color: rgba(255, 86, 48, 0.45) !important;
-  box-shadow:
-    0 0 12px rgba(255, 86, 48, 0.26),
-    0 0 32px rgba(255, 86, 48, 0.16),
-    0 0 64px rgba(255, 86, 48, 0.10),
-    0 0 96px rgba(255, 86, 48, 0.05);
+  box-shadow: none;
 }
 
 .lite-home-overview {
@@ -1454,12 +1434,12 @@ html.dark .lite-server-card[data-online="false"]:focus-visible {
   --home-muted: #8a9aa9;
   --home-line: #eaf0f5;
   --home-border: #e2eaf1;
-  --home-bg: #dde5eb;
-  --home-inset: #edf1f5;
+  --home-bg: #ffffff;
+  --home-inset: #f2f5f8;
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow. */
-  --home-inset-shadow: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
-  --home-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
+  --home-inset-shadow: none;
+  --home-num-shadow: none;
   overflow: hidden;
   border: 1px solid var(--home-border);
   border-radius: 22px;
@@ -1474,13 +1454,13 @@ html.dark .lite-home-overview {
   --home-muted: #90a4b7;
   --home-line: #2b394a;
   --home-border: #31465e;
-  --home-bg: linear-gradient(180deg, #26364a, #1e2c3e);
-  --home-inset: #182636;
+  --home-bg: #223349;
+  --home-inset: #1b2a3d;
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow (same as the server
      cards). Colors, borders and layout are unchanged. */
-  --home-inset-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --home-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  --home-inset-shadow: none;
+  --home-num-shadow: none;
 }
 
 .lite-home-greeting-name {
@@ -2152,7 +2132,7 @@ html.dark .lite-home-overview {
   padding: 4px !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  box-shadow: 0 0 2px 0 rgba(145, 158, 171, 0.24), 0 12px 24px -4px rgba(145, 158, 171, 0.16) !important;
+  box-shadow: none !important;
 }
 
 .lite-chrome-menu .MuiList-root {
@@ -2180,10 +2160,10 @@ html.dark .lite-home-overview {
 .lite-panel {
   --lite-panel-pad-x: 23px;
   --lite-panel-pad-y: 20px;
-  --detail-inset: #edf1f5;
-  --detail-inset-border: #d5dfe8;
-  --detail-inset-shadow: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
-  --detail-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
+  --detail-inset: #ffffff;
+  --detail-inset-border: rgba(31, 52, 71, 0.20);
+  --detail-inset-shadow: none;
+  --detail-num-shadow: none;
   overflow: hidden;
   border: 1px solid var(--detail-inset-border);
   border-radius: 22px;
@@ -2192,10 +2172,10 @@ html.dark .lite-home-overview {
 }
 
 html.dark .lite-panel {
-  --detail-inset: #182636;
-  --detail-inset-border: rgba(0, 0, 0, 0.35);
-  --detail-inset-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --detail-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  --detail-inset: #223349;
+  --detail-inset-border: rgba(255, 255, 255, 0.14);
+  --detail-inset-shadow: none;
+  --detail-num-shadow: none;
 }
 
 /* 最底层去黑 + 面板去外层投影（全端）：露背景图，圆角下无三角阴影 */
@@ -2208,11 +2188,11 @@ body {
 }
 
 .lite-panel {
-  --detail-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(31, 52, 71, 0.08);
+  --detail-inset-shadow: none;
 }
 
 html.dark .lite-panel {
-  --detail-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  --detail-inset-shadow: none;
 }
 
 .lite-detail-head {
@@ -2286,7 +2266,7 @@ html.dark .lite-panel {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  box-shadow: 0 0 6px currentColor, 0 1px 3px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 .lite-server-head__status.is-online {
@@ -2326,7 +2306,7 @@ html.dark .lite-panel {
 .lite-page-tabs__item.is-active {
   background: var(--lite-paper);
   color: var(--home-text, var(--lite-ink));
-  box-shadow: 0 1px 4px rgba(27, 39, 58, 0.047);
+  box-shadow: none;
   font-weight: 600;
 }
 
@@ -2518,7 +2498,7 @@ html.dark .lite-page-tabs__item.is-active {
   border: 1px solid var(--home-border, var(--lite-line));
   border-radius: 8px;
   background: var(--lite-paper);
-  box-shadow: 0 8px 20px rgba(28, 37, 46, 0.12);
+  box-shadow: none;
   pointer-events: none;
   font-size: 12px;
   line-height: 18px;
@@ -3004,8 +2984,8 @@ html.dark .lite-page-tabs__item.is-active {
   border: 1px solid var(--home-border, var(--lite-line));
   border-radius: 10px;
   padding: 4px 11px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, var(--detail-inset) 55%, rgba(0, 0, 0, 0.08) 100%);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: var(--detail-inset);
+  box-shadow: none;
   font: inherit;
   font-size: 12px;
   color: var(--lite-secondary);

@@ -10,7 +10,7 @@ import { readShowMobileHomeOverview } from "@/lib/theme-config"
 import { trafficHoverIndex } from "@/lib/traffic-hover"
 import { cn } from "@/lib/utils"
 import { useQuery } from "@tanstack/react-query"
-import { useId, useMemo, useState, type MouseEvent } from "react"
+import { useMemo, useState, type MouseEvent } from "react"
 import { useTranslation } from "react-i18next"
 
 type ServerOverviewProps = {
@@ -59,9 +59,6 @@ function Measure({ text, className }: { text: string; className?: string }) {
 }
 
 function DualTrafficChart({ samples, height }: { samples: TrafficSample[]; height: number }) {
-  const uid = useId().replace(/:/g, "")
-  const upFill = `lite-home-up-${uid}`
-  const downFill = `lite-home-down-${uid}`
   const width = 652
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const up = samples.map((sample) => sample.up)
@@ -84,23 +81,13 @@ function DualTrafficChart({ samples, height }: { samples: TrafficSample[]; heigh
       <div className="lite-home-chart__plot" onMouseMove={onMove} onMouseLeave={() => setHoverIndex(null)}>
         <svg className="lite-home-chart__svg" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
           <path d={`M0 ${height * 0.12}H${width} M0 ${height * 0.4}H${width} M0 ${height * 0.68}H${width}`} className="lite-home-chart__grid" />
-          {upPath.area ? <path d={upPath.area} fill={`url(#${upFill})`} /> : null}
-          {downPath.area ? <path d={downPath.area} fill={`url(#${downFill})`} /> : null}
+          {upPath.area ? <path d={upPath.area} fill="#078dee" fillOpacity=".08" /> : null}
+          {downPath.area ? <path d={downPath.area} fill="#21b96b" fillOpacity=".07" /> : null}
           {upPath.line ? <path d={upPath.line} className="lite-home-chart__up" /> : null}
           {downPath.line ? <path d={downPath.line} className="lite-home-chart__down" /> : null}
           {hover && hoverUp ? (
             <line x1={hoverUp.x} x2={hoverUp.x} y1="8" y2={height - 8} className="lite-traffic-tip__rule" />
           ) : null}
-          <defs>
-            <linearGradient id={upFill} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#078dee" stopOpacity=".13" />
-              <stop offset="1" stopColor="#078dee" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id={downFill} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#21b96b" stopOpacity=".1" />
-              <stop offset="1" stopColor="#21b96b" stopOpacity="0" />
-            </linearGradient>
-          </defs>
         </svg>
         {hover && hoverUp && hoverDown ? (
           <>

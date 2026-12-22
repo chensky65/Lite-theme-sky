@@ -22,56 +22,17 @@ import { useNavigate } from "react-router-dom"
 import PlanInfo from "./PlanInfo"
 import BillingInfo from "./billingInfo"
 
-function CpuIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="4" width="8" height="8" rx="1.5" />
-      <path d="M6.5 1.5v2M9.5 1.5v2M6.5 12.5v2M9.5 12.5v2M1.5 6.5h2M1.5 9.5h2M12.5 6.5h2M12.5 9.5h2" />
-    </svg>
-  )
-}
-
-function MemoryIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2" y="5" width="12" height="6" rx="1.5" />
-      <path d="M5 7.5v1M8 7.5v1M11 7.5v1M5 2.5v1M8 2.5v1M11 2.5v1M5 12.5v1M8 12.5v1M11 12.5v1" />
-    </svg>
-  )
-}
-
-function StorageIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <ellipse cx="8" cy="4" rx="5.5" ry="2.2" />
-      <path d="M2.5 4v8c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2V4" />
-      <path d="M2.5 8c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2" />
-    </svg>
-  )
-}
-
-function LoadIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2.5 12.5a6.5 6.5 0 1 1 11 0" />
-      <path d="M8 11.5 11 8" />
-      <circle cx="8" cy="11.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-function ResourceMetric({ label, value, unit, percent, color, icon }: { label: string; value: string; unit?: string; percent: number; color: string; icon: React.ReactNode }) {
+function ResourceMetric({ label, value, unit, percent, color }: { label: string; value: string; unit?: string; percent: number; color: string }) {
   const width = Math.min(100, Math.max(0, percent))
   return (
     <div className="lite-server-card__resource">
-      <div className="lite-server-card__resource-label">
-        <span className="lite-server-card__resource-icon" style={{ color }}>{icon}</span>
-        <span className="truncate">{label}</span>
+      <div className="lite-server-card__resource-head">
+        <span className="lite-server-card__resource-label truncate">{label}</span>
+        <b className="lite-server-card__resource-value tabular-nums">
+          {value}
+          {unit ? <small>{unit}</small> : null}
+        </b>
       </div>
-      <b className="lite-server-card__resource-value tabular-nums">
-        {value}
-        {unit ? <small>{unit}</small> : null}
-      </b>
       <div className="lite-server-card__meter" aria-hidden="true">
         <span style={{ width: `${width}%`, background: color }} />
       </div>
@@ -160,26 +121,28 @@ export default function ServerCard({
               <ServerFlag country_code={info.country_code} className="lite-server-card__flag h-[18px] w-[26px] rounded-[3px]" />
             </span>
           </div>
-          <div className="lite-server-card__net">
-            <div className="lite-server-card__net-cell min-w-0">
-              <span className="lite-server-card__rate-label lite-server-card__rate-label--up"><span>↑</span>{t("serverCard.upload")}</span>
-              <SpeedValue text={formatSpeed(info.up)} />
-              <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_out_transfer, info.name)}</span>
-            </div>
-            <div className="lite-server-card__net-cell min-w-0">
-              <span className="lite-server-card__rate-label lite-server-card__rate-label--down"><span>↓</span>{t("serverCard.download")}</span>
-              <SpeedValue text={formatSpeed(info.down)} />
-              <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_in_transfer, info.name)}</span>
-            </div>
-          </div>
         </header>
 
         <div className="lite-server-card__body">
-          <section className="lite-server-card__resources">
-            <ResourceMetric label="CPU" value={info.cpu.toFixed(1)} unit="%" percent={info.cpu} color={RESOURCE_SWATCH.cpu} icon={<CpuIcon />} />
-            <ResourceMetric label={t("serverCard.mem")} value={info.mem.toFixed(1)} unit="%" percent={info.mem} color={RESOURCE_SWATCH.memory} icon={<MemoryIcon />} />
-            <ResourceMetric label={t("serverCard.stg")} value={info.stg.toFixed(1)} unit="%" percent={info.stg} color={RESOURCE_SWATCH.storage} icon={<StorageIcon />} />
-            <ResourceMetric label={t("serverCard.load")} value={String(info.load_1)} percent={loadUsagePercent(info.load_1, info.cpu_cores)} color="var(--card-down)" icon={<LoadIcon />} />
+          <section className="lite-server-card__overview">
+            <div className="lite-server-card__net">
+              <div className="lite-server-card__net-cell min-w-0">
+                <span className="lite-server-card__rate-label lite-server-card__rate-label--up"><span>↑</span>{t("serverCard.upload")}</span>
+                <SpeedValue text={formatSpeed(info.up)} />
+                <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_out_transfer, info.name)}</span>
+              </div>
+              <div className="lite-server-card__net-cell min-w-0">
+                <span className="lite-server-card__rate-label lite-server-card__rate-label--down"><span>↓</span>{t("serverCard.download")}</span>
+                <SpeedValue text={formatSpeed(info.down)} />
+                <span className="lite-server-card__rate-total block truncate tabular-nums">{t("serverCard.cumulative")} {formatTrafficBytesFor(info.net_in_transfer, info.name)}</span>
+              </div>
+            </div>
+            <section className="lite-server-card__resources">
+              <ResourceMetric label="CPU" value={info.cpu.toFixed(1)} unit="%" percent={info.cpu} color={RESOURCE_SWATCH.cpu} />
+              <ResourceMetric label={t("serverCard.mem")} value={info.mem.toFixed(1)} unit="%" percent={info.mem} color={RESOURCE_SWATCH.memory} />
+              <ResourceMetric label={t("serverCard.stg")} value={info.stg.toFixed(1)} unit="%" percent={info.stg} color={RESOURCE_SWATCH.storage} />
+              <ResourceMetric label={t("serverCard.load")} value={String(info.load_1)} percent={loadUsagePercent(info.load_1, info.cpu_cores)} color="var(--card-down)" />
+            </section>
           </section>
 
           {showProbeWindow ? (

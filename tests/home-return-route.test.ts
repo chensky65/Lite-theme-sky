@@ -73,7 +73,7 @@ test("return line tier labels exist in every locale", () => {
   // data-quality attribute (dot/text color), not rendered as a word.
   assert.doesNotMatch(latency, /serverCard\.returnQuality\./)
   assert.match(latency, /data-quality=\{returnQuality\}/)
-  assert.match(latency, /lite-probe-row__return-dot/)
+  assert.match(latency, /lite-probe-row__head/)
 })
 
 test("homepage cards load public return routes onto matching ping-task rows", () => {

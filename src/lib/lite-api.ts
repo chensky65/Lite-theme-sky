@@ -2,7 +2,7 @@ import { SharedClient } from "@/hooks/use-rpc2"
 import { MonitorResponse, ServerGroupResponse, SettingResponse } from "@/types/lite-api"
 
 import { historyMaxPoints, probeHistoryMaxPoints } from "./history-range"
-import { HomeLatencyByServer, HomeLatencySample, mapPingStatsToHomeLatency, summarizeHomeLatencySamples } from "./home-latency"
+import { HOME_LATENCY_HISTORY_LIMIT, HomeLatencyByServer, HomeLatencySample, mapPingStatsToHomeLatency, summarizeHomeLatencySamples } from "./home-latency"
 import { mapPublicReturnRoutes, type PublicReturnRouteByServer } from "./home-return-route"
 import { mergeAssignedPingMonitors, seedAssignedHomeLatency, unionPingTasksForClient } from "./ping-display"
 import { orderMonitorsByPingTasks } from "./ping-task-order"
@@ -421,21 +421,21 @@ export async function fetchHomeLatency(entityIds: string[]): Promise<HomeLatency
       {
         entity_ids: uniqueEntityIds,
         hours: 1,
-        max_points: 30,
+        max_points: HOME_LATENCY_HISTORY_LIMIT,
       },
       { timeout: 15000 },
     ),
     fetchPublicPingTasks(),
-    fetchPingMetricSeries({ entity_ids: uniqueEntityIds, hours: 1 }, 30).catch(() => null),
+    fetchPingMetricSeries({ entity_ids: uniqueEntityIds, hours: 1 }, HOME_LATENCY_HISTORY_LIMIT).catch(() => null),
   ])
 
-  const statsBased = mapPingStatsToHomeLatency(statsResult?.stats || [], tasks, 30)
+  const statsBased = mapPingStatsToHomeLatency(statsResult?.stats || [], tasks, HOME_LATENCY_HISTORY_LIMIT)
   // Prefer the real 1-hour series for the history dots; fall back to the
   // stats-based (padded) history for tasks the series does not cover.
   let result = statsBased
   if (metricData && metricData.series.length > 0) {
     const samples = homeLatencySamplesFromMetricSeries(metricData.series, metricData.tasks)
-    const seriesBased = summarizeHomeLatencySamples(samples, 30)
+    const seriesBased = summarizeHomeLatencySamples(samples, HOME_LATENCY_HISTORY_LIMIT)
     if (Object.keys(seriesBased).length > 0) {
       result = { ...statsBased }
       for (const [entityId, summaries] of Object.entries(seriesBased)) {

@@ -41,16 +41,17 @@ interface TaskBuckets {
 }
 
 const MINUTE_MS = 60_000
-const HOME_BUCKET_MS = 2 * MINUTE_MS
-const HOME_LATENCY_CACHE_KEY = "lite-home-latency-v2"
+const HOME_BUCKET_MS = 50_000
+const HOME_LATENCY_CACHE_KEY = "lite-home-latency-v4"
 const HOME_LATENCY_CACHE_MAX_AGE_MS = 5 * MINUTE_MS
 export const HOME_LATENCY_WINDOW_HOURS = 1
-// History buckets in the window: 1 hour of 2-minute buckets (2026-12-05).
+// History buckets in the window: 1 hour of 50-second buckets
+// (2026-12-22, user: thinner bars, more of them, evenly filling).
 // This is the slot-count cap for the probe strips — a strip shows up to
 // this many slots (bars for buckets it has, blanks for missing ones),
 // so it always fills its fitted width instead of stopping at the
 // longest row's data.
-export const HOME_LATENCY_HISTORY_LIMIT = 30
+export const HOME_LATENCY_HISTORY_LIMIT = 72
 export const HOME_LATENCY_CARD_LIMIT = 4
 export const HOME_LATENCY_GREEN_MAX_MS = 80
 export const HOME_LATENCY_AMBER_MAX_MS = 180
@@ -154,13 +155,13 @@ export const PROBE_STRIP_FLUCTUATION_MS_PER_PX_INTERNAL = 0.5
 export const PROBE_STRIP_LOSS_COLOR = "#a855f7"
 
 // Bar geometry (must match .lite-probe-strip__bar in index.css):
-// each bar is 4px wide, 1px gap between bars.
-export const PROBE_STRIP_BAR_WIDTH_PX = 4
+// each bar is 3px wide, 1px gap between bars (259px strip = 65 bars).
+export const PROBE_STRIP_BAR_WIDTH_PX = 3
 export const PROBE_STRIP_BAR_GAP_PX = 1
 
 /**
  * How many fixed-width probe bars fit in the available strip width.
- * A bar plus its following gap is 5px; the last bar needs no trailing gap.
+ * A bar plus its following gap is 4px; the last bar needs no trailing gap.
  * Returns at least 1 so the strip never renders empty, and never more
  * than the total buckets available.
  */
@@ -203,7 +204,7 @@ export function probeStripBarHeight(
   if (latency === null || !Number.isFinite(latency) || latency < 0) return PROBE_STRIP_MIN_HEIGHT_PX
   if (baseline === null || !Number.isFinite(baseline) || baseline < 0) return PROBE_STRIP_BASELINE_HEIGHT_PX
   return Math.max(
-    PROBE_STRIP_MIN_HEIGHT_PX,
+    5,
     Math.min(
       PROBE_STRIP_MAX_HEIGHT_PX,
       Math.round(PROBE_STRIP_BASELINE_HEIGHT_PX + (latency - baseline) / msPerPx),
@@ -260,7 +261,7 @@ function finiteOrNull(value: unknown): number | null {
   return Number.isFinite(number) ? number : null
 }
 
-export function summarizeHomeLatencySamples(samples: HomeLatencySample[], historyLimit = 30): HomeLatencyByServer {
+export function summarizeHomeLatencySamples(samples: HomeLatencySample[], historyLimit = HOME_LATENCY_HISTORY_LIMIT): HomeLatencyByServer {
   const taskBuckets = new Map<string, TaskBuckets>()
 
   for (const sample of samples) {
@@ -304,6 +305,32 @@ export function summarizeHomeLatencySamples(samples: HomeLatencySample[], histor
         packetLoss: bucket && bucket.totalCount > 0 ? (bucket.lostCount / bucket.totalCount) * 100 : null,
       }
     })
+    // Ping samples land every 60s but buckets are 50s wide, so every
+    // fifth bucket is structurally empty and showed as a periodic gap
+    // in the strip (2026-12-22). Fill an isolated empty bucket from
+    // its two neighbours; a real outage spans several buckets and
+    // stays empty.
+    for (let index = 1; index < history.length - 1; index += 1) {
+      const item = history[index]
+      const prev = history[index - 1]
+      const next = history[index + 1]
+      if (item.latency === null && prev.latency !== null && next.latency !== null) {
+        item.latency = (prev.latency + next.latency) / 2
+        if (item.packetLoss === null && prev.packetLoss !== null && next.packetLoss !== null) {
+          item.packetLoss = (prev.packetLoss + next.packetLoss) / 2
+        }
+      }
+    }
+    // Each 50s bucket holds a single 60s sample, so raw bucket latency
+    // jitter mapped straight to bar height looked jumpy (2026-12-22).
+    // Display history is a 3-bucket moving average; the summary latency
+    // and loss history stay raw.
+    const displayLatency = history.map((item, index) => {
+      if (item.latency === null) return null
+      const neighbours = [history[index - 1]?.latency, item.latency, history[index + 1]?.latency]
+        .filter((value): value is number => value !== null && value !== undefined)
+      return neighbours.reduce((sum, value) => sum + value, 0) / neighbours.length
+    })
     let windowLostCount = 0
     let windowTotalCount = 0
     for (const item of history) {
@@ -318,7 +345,7 @@ export function summarizeHomeLatencySamples(samples: HomeLatencySample[], histor
       taskName: task.taskName,
       latency: history.at(-1)?.latency ?? null,
       packetLoss: windowTotalCount > 0 ? (windowLostCount / windowTotalCount) * 100 : null,
-      latencyHistory: history.map((item) => item.latency),
+      latencyHistory: displayLatency,
       packetLossHistory: history.map((item) => item.packetLoss),
       updatedAt: latestTimestamp,
       total: windowTotalCount > 0 ? windowTotalCount : null,
@@ -345,7 +372,7 @@ export interface PingStatForHome {
 export function mapPingStatsToHomeLatency(
   stats: PingStatForHome[],
   tasks: Array<{ id?: number | string; name?: string }> = [],
-  historyLimit = 30,
+  historyLimit = HOME_LATENCY_HISTORY_LIMIT,
 ): HomeLatencyByServer {
   const taskNames = new Map(tasks.map((task) => [String(task.id), task.name || `Task ${task.id}`]))
   const taskOrder = new Map(tasks.map((task, index) => [String(task.id), index]))

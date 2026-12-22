@@ -26,7 +26,7 @@ import { useLayoutEffect, useRef, useState } from "react"
  * as fully lost when the overall loss is low (2026-12-07). Missing
  * samples render as a short muted bar instead of disappearing.
  *
- * Bars are a fixed 4px wide, left-aligned one bar-width after the name
+ * Bars are a fixed 3px wide, left-aligned one bar-width after the name
  * column. When the parent passes `visibleCount` it renders exactly that
  * many slots of the most recent bars; a row with fewer buckets than the
  * slot count pads the front (oldest side) with blank slots so every
