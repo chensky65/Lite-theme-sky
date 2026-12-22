@@ -177,11 +177,12 @@ html {
      border and shadow. */
   --card-bg: #ffffff;
   --card-text: #1c252e;
-  --card-secondary: #637381;
-  --card-muted: #58707f;
+  --card-secondary: #4d5f6e;
+  --card-muted: #46586a;
   --card-line: #d5dfe8;
   --card-border: #d5dfe8;
-  --card-inset: #ffffff;
+  --card-inset: #edf1f5;
+  --card-probe-row: #e2eaf1;
   --card-inset-border: #d5dfe8;
   --card-track: #dbe2ec;
   --card-accent: #078dee;
@@ -206,8 +207,8 @@ html {
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow; the border does the
      edge work. Card colors, borders and layout are unchanged. */
-  --card-inset-shadow: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08);
-  --card-inset-shadow-sm: 0 6px 14px rgba(31, 52, 71, 0.12), 0 2px 5px rgba(31, 52, 71, 0.08);
+  --card-inset-shadow: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  --card-inset-shadow-sm: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
   --card-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   --card-icon-shadow: drop-shadow(0 4px 7px rgba(31, 52, 71, 0.50));
   --card-name-shadow: 0 2px 3px rgba(31, 52, 71, 0.50), 0 6px 12px rgba(31, 52, 71, 0.35);
@@ -225,14 +226,16 @@ html {
 }
 
 html.dark .lite-server-card {
-  --card-bg: #232f3f;
+  /* B 蓝灰渐变底卡 (2026-12-18): 上亮下暗, 子板块 #182636 */
+  --card-bg: linear-gradient(180deg, #26364a, #1e2c3e);
   --card-text: #ffffff;
   --card-secondary: #c4cdd5;
-  --card-muted: #8ea2b5;
+  --card-muted: #9db4c6;
   --card-line: #1d2a3a;
-  --card-border: #243447;
-  --card-inset: #1c2b3d;
-  --card-inset-border: #2c405a;
+  --card-border: #31465e;
+  --card-inset: #182636;
+  --card-probe-row: #121f2e;
+  --card-inset-border: rgba(0, 0, 0, 0.35);
   --card-track: #475569;
   --card-accent: #58b7f5;
   --card-traffic: #58b7f5;
@@ -256,8 +259,8 @@ html.dark .lite-server-card {
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow; the border does the
      edge work. Card colors, borders and layout are unchanged. */
-  --card-inset-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.30);
-  --card-inset-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.30), 0 1px 4px rgba(0, 0, 0, 0.25);
+  --card-inset-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --card-inset-shadow-sm: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --card-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
   --card-icon-shadow: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.80));
   --card-name-shadow: 0 3px 6px rgba(0, 0, 0, 0.90), 0 8px 18px rgba(0, 0, 0, 0.70);
@@ -275,6 +278,10 @@ html.dark .lite-server-card {
 
 /* Status is shown by the dot inside the duration pill in the header,
    not by a colored strip on the card's left edge. */
+
+html.dark .lite-server-card__hero {
+  background: transparent;
+}
 
 .lite-server-card__hero {
   /* Horizontal padding 12px (2026-12-05) to match the body: the hero
@@ -304,6 +311,13 @@ html.dark .lite-server-card {
   -webkit-text-fill-color: transparent;
   color: transparent;
   filter: drop-shadow(0 2px 2px rgba(31, 52, 71, 0.25));
+}
+
+.lite-server-card__uptime {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--card-muted);
 }
 
 html.dark .lite-server-card__name {
@@ -419,6 +433,7 @@ html.dark .lite-server-card__name {
 }
 
 .lite-server-card__speed {
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: baseline;
   gap: 5px;
@@ -484,7 +499,7 @@ html.dark .lite-server-card__name {
   min-width: 0;
   height: 74px;
   flex-direction: column;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--card-inset-border);
   border-radius: 12px;
   background: var(--card-inset);
@@ -502,6 +517,7 @@ html.dark .lite-server-card__name {
 }
 
 .lite-server-card__resource-icon {
+  color: var(--card-muted) !important;
   display: inline-flex;
   flex-shrink: 0;
   width: 15px;
@@ -515,9 +531,10 @@ html.dark .lite-server-card__name {
 }
 
 .lite-server-card__resource-value {
+  font-variant-numeric: tabular-nums;
   display: block;
-  margin-top: 4px;
-  font-size: 18px;
+  margin-top: 3px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.5px;
@@ -537,7 +554,7 @@ html.dark .lite-server-card__name {
 }
 
 .lite-server-card__meter {
-  height: 4px;
+  height: 6px;
   margin-top: 4px;
   overflow: hidden;
   border-radius: 999px;
@@ -632,12 +649,14 @@ html.dark .lite-server-card__quota-meter {
   color: var(--card-muted);
 }
 
-/* Probe rows sit directly in the quality sub-card, tight with no gap. */
+/* Probe rows are individual sub-cards one shade deeper than the
+   quality block (2026-12-22), 44px tall with a 6px gap. */
 .lite-server-card__probes {
   display: flex;
   min-width: 0;
   flex: 0 0 auto;
   flex-direction: column;
+  gap: 6px;
   margin-top: auto;
 }
 
@@ -647,14 +666,14 @@ html.dark .lite-server-card__quota-meter {
   display: flex;
   width: 100%;
   min-width: 0;
-  height: 39px;
+  height: 44px;
   box-sizing: border-box;
   align-items: center;
   gap: 2px;
-  padding: 0 1px;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--card-muted) 16%, transparent);
-  background: transparent;
+  padding: 0 6px;
+  border: 1px solid var(--card-inset-border);
+  border-radius: 10px;
+  background: var(--card-probe-row);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -945,7 +964,7 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
      ~62px wide, so 63px still fits it and frees 4px for the strip —
      one more probe bar per row. Do not shrink below 63px or the
      delay text clips. */
-  width: 63px;
+  width: 67px;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
@@ -1016,19 +1035,37 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="regular"] 
 /* Light-mode bars run brighter (2026-12-16): the dark-mode tier
    colors read dull on white sub-cards. */
 html:not(.dark) .lite-probe-strip__bar[data-tone="green"] {
-  background: #1ed760;
+  background: #16a34a;
 }
 
 html:not(.dark) .lite-probe-strip__bar[data-tone="amber"] {
-  background: #f5b301;
+  background: #d97706;
 }
 
 html:not(.dark) .lite-probe-strip__bar[data-tone="coral"] {
-  background: #ff5a5a;
+  background: #dc2626;
 }
 
 html:not(.dark) .lite-probe-strip__bar[data-tone="loss"] {
-  background: #b366ff;
+  background: #9333ea;
+}
+
+/* Light-mode delay numbers run deeper than the bars (2026-12-17,
+   scheme A) so bar and number do not compete at one brightness. */
+html:not(.dark) .lite-probe-row__viz-delay b[data-tone="green"] {
+  color: var(--card-text);
+}
+
+html:not(.dark) .lite-probe-row__viz-delay b[data-tone="amber"] {
+  color: var(--card-text);
+}
+
+html:not(.dark) .lite-probe-row__viz-delay b[data-tone="coral"] {
+  color: #dc2626;
+}
+
+html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] {
+  color: #9333ea;
 }
 
 .lite-probe-row__viz-delay {
@@ -1039,16 +1076,16 @@ html:not(.dark) .lite-probe-strip__bar[data-tone="loss"] {
 }
 
 .lite-probe-row__viz-delay b {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 14px;
-  letter-spacing: -0.2px;
-  color: #d97706;
+  line-height: 15px;
+  letter-spacing: -0.3px;
+  color: var(--card-text);
   text-shadow: var(--card-num-shadow);
 }
 
 .lite-probe-row__viz-delay b[data-tone="green"] {
-  color: #22c55e;
+  color: var(--card-text);
 }
 
 .lite-probe-row__viz-delay b[data-tone="coral"] {
@@ -1062,7 +1099,7 @@ html:not(.dark) .lite-probe-strip__bar[data-tone="loss"] {
 /* Amber delay number: #d97706 in day mode (readable on the light card),
    back to #eab308 in dark mode (bright enough on the dark card). */
 html.dark .lite-probe-row__viz-delay b[data-tone="amber"] {
-  color: #eab308;
+  color: var(--card-text);
 }
 
 /* Packet loss is a normal number (var(--card-secondary)) at 5.0% and
@@ -1290,25 +1327,31 @@ html.dark .lite-server-card__footer-extra {
   max-width: 100%;
   min-width: 72px;
   padding: 3px 7px;
-  border: none;
+  border: 1px solid rgba(219, 39, 119, 0.35);
   border-radius: 999px;
-  background: linear-gradient(135deg, #ec4899, #db2777);
+  background: rgba(236, 72, 153, 0.12);
   font-size: 10px;
   font-weight: 800;
-  color: #fbcfe8;
+  color: #be185d;
   white-space: nowrap;
 }
 
 .lite-server-card__bandwidth svg {
   width: 9px;
   height: 9px;
-  color: #fbcfe8;
+  color: #be185d;
 }
 
 /* Dark mode keeps the deep burgundy so the badge stays subdued on the
    dark card; light mode uses the medium pink above. */
 html.dark .lite-server-card__bandwidth {
-  background: linear-gradient(135deg, #831843, #4c0519);
+  border-color: rgba(242, 112, 138, 0.45);
+  background: rgba(190, 60, 100, 0.22);
+  color: #f2a0b5;
+}
+
+html.dark .lite-server-card__bandwidth svg {
+  color: #f2a0b5;
 }
 
 @container server-card (max-width: 399px) {
@@ -1350,6 +1393,10 @@ html.dark .lite-server-card__bandwidth {
 
   .lite-server-card__resource {
     padding: 8px 4px;
+  }
+
+  .lite-server-card__resource-value {
+    font-size: 18px;
   }
 }
 
@@ -1408,10 +1455,10 @@ html.dark .lite-server-card[data-online="false"]:focus-visible {
   --home-line: #eaf0f5;
   --home-border: #e2eaf1;
   --home-bg: #dde5eb;
-  --home-inset: #ffffff;
+  --home-inset: #edf1f5;
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow. */
-  --home-inset-shadow: 0 12px 28px rgba(31, 52, 71, 0.22), 0 4px 10px rgba(31, 52, 71, 0.16);
+  --home-inset-shadow: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
   --home-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   overflow: hidden;
   border: 1px solid var(--home-border);
@@ -1426,20 +1473,20 @@ html.dark .lite-home-overview {
   --home-secondary: #b3c2ce;
   --home-muted: #90a4b7;
   --home-line: #2b394a;
-  --home-border: #2a394b;
-  --home-bg: #232f3f;
-  --home-inset: #1c2b3d;
+  --home-border: #31465e;
+  --home-bg: linear-gradient(180deg, #26364a, #1e2c3e);
+  --home-inset: #182636;
   /* Flat like the reference card (2026-12-05): no inset highlight and
      no inset shadow, only a soft outer drop shadow (same as the server
      cards). Colors, borders and layout are unchanged. */
-  --home-inset-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.30);
+  --home-inset-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --home-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
 
 .lite-home-greeting-name {
   min-width: 0;
   overflow: hidden;
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 650;
   line-height: 26px;
   color: transparent;
@@ -2133,9 +2180,9 @@ html.dark .lite-home-overview {
 .lite-panel {
   --lite-panel-pad-x: 23px;
   --lite-panel-pad-y: 20px;
-  --detail-inset: #ffffff;
+  --detail-inset: #edf1f5;
   --detail-inset-border: #d5dfe8;
-  --detail-inset-shadow: 0 12px 28px rgba(31, 52, 71, 0.22), 0 4px 10px rgba(31, 52, 71, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(31, 52, 71, 0.08);
+  --detail-inset-shadow: inset 0 2px 6px rgba(31, 52, 71, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
   --detail-num-shadow: 0 2px 4px rgba(31, 52, 71, 0.35);
   overflow: hidden;
   border: 1px solid var(--detail-inset-border);
@@ -2145,9 +2192,9 @@ html.dark .lite-home-overview {
 }
 
 html.dark .lite-panel {
-  --detail-inset: #1c2b3d;
-  --detail-inset-border: #2c405a;
-  --detail-inset-shadow: 0 20px 44px rgba(0, 0, 0, 0.80), 0 6px 16px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.40);
+  --detail-inset: #182636;
+  --detail-inset-border: rgba(0, 0, 0, 0.35);
+  --detail-inset-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --detail-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
 

@@ -45,17 +45,20 @@ test("status dot is a breathing green dot before the name, red and static offlin
   assert.doesNotMatch(css, /lite-server-card__duration/)
 })
 
-test("server card puts a breathing dot and the name top-left, Debian logo and flag top-right, no duration pill", () => {
+test("server card puts a breathing dot, name top-left, logo + flag top-right, no uptime display", () => {
   const card = readFileSync(new URL("../src/components/ServerCard.tsx", import.meta.url), "utf-8")
   assert.match(card, /lite-server-card__status-dot/)
   assert.match(card, /lite-server-card__status-dot--offline/)
   // Hero flex: 8px (gap-2) between the dot and the name, matching the
   // reference spacing (2026-12-04: dot 12px, gap 8-9px, name 20px).
   assert.match(card, /flex min-w-0 items-center gap-2/)
-  // Right group (ml-auto): Debian logo first, then the flag.
+  // Right group (ml-auto): OS logo + flag only; no uptime display
+  // (pill tried 2026-12-18 scheme C, removed same day at user's word).
+  assert.doesNotMatch(card, /uptime-pill/)
+  assert.doesNotMatch(card, /已在线|已离线/)
   assert.match(card, /lite-server-card__os-badge[\s\S]*?lite-server-card__flag/)
   assert.match(card, /ml-auto flex shrink-0 items-center/)
-  // No duration pill, no duration formatting call, no live-ticking.
+  // No old duration pill, no live-ticking.
   assert.doesNotMatch(card, /lite-duration-pill/)
   assert.doesNotMatch(card, /lite-server-card__duration/)
   assert.doesNotMatch(card, /getStatusDurationCards/)

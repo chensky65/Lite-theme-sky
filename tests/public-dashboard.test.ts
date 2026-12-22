@@ -116,15 +116,15 @@ test("homepage uses a card-style status overview with a light health gradient", 
 test("homepage overview renders as flat sub-cards like the server cards", () => {
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8")
   assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-bg: #dde5eb/)
-  assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-inset: #ffffff/)
+  assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-inset: #edf1f5/)
   assert.match(css, /\.lite-home-overview \{[\s\S]*?background: var\(--home-bg\)/)
   assert.match(css, /\.lite-home-overview \{[\s\S]*?box-shadow: var\(--home-inset-shadow\)/)
-  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-bg: #232f3f/)
-  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset: #1c2b3d/)
+  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-bg: linear-gradient\(180deg, #26364a, #1e2c3e\)/)
+  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset: #182636/)
   // Both modes are flat like the server cards (2026-12-05): no inset
   // highlight or inset shadow, only a soft outer drop shadow.
-  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
-  assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*0 12px 28px rgba\(31, 52, 71, 0\.22\), 0 4px 10px rgba\(31, 52, 71, 0\.16\)/)
+  assert.match(css, /html\.dark \.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*inset 0 2px 6px rgba\(0, 0, 0, 0\.45\)/)
+  assert.match(css, /\.lite-home-overview \{[\s\S]*?--home-inset-shadow:\s*inset 0 2px 6px rgba\(31, 52, 71, 0\.14\)/)
   assert.match(css, /\.lite-home-overview \.lite-home-measure \{[\s\S]*?text-shadow: var\(--home-num-shadow\)/)
   assert.match(css, /\.lite-home-overview__desk-head \{[\s\S]*?background: var\(--home-inset\)/)
   assert.match(css, /\.lite-home-overview__desk-head \{[\s\S]*?box-shadow: var\(--home-inset-shadow\)/)
@@ -140,13 +140,13 @@ test("homepage overview renders as flat sub-cards like the server cards", () => 
 
 test("server detail panels render as raised 3D cards like the server cards", () => {
   const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8")
-  assert.match(css, /\.lite-panel \{[\s\S]*?--detail-inset: #ffffff/)
+  assert.match(css, /\.lite-panel \{[\s\S]*?--detail-inset: #edf1f5/)
   assert.match(css, /\.lite-panel \{[\s\S]*?--detail-inset-border: #d5dfe8/)
   assert.match(css, /\.lite-panel \{[\s\S]*?border: 1px solid var\(--detail-inset-border\)/)
   assert.match(css, /\.lite-panel \{[\s\S]*?background: var\(--detail-inset\)/)
   assert.match(css, /\.lite-panel \{[\s\S]*?box-shadow: var\(--detail-inset-shadow\)/)
-  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset: #1c2b3d/)
-  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset-border: #2c405a/)
+  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset: #182636/)
+  assert.match(css, /html\.dark \.lite-panel \{[\s\S]*?--detail-inset-border: rgba\(0, 0, 0, 0\.35\)/)
   assert.match(css, /\.lite-resource-metric__top b \{[\s\S]*?text-shadow: var\(--detail-num-shadow\)/)
   assert.match(css, /\.lite-speed-measure \{[\s\S]*?text-shadow: var\(--detail-num-shadow\)/)
   assert.match(css, /\.lite-monitor-summary__metrics strong \{[\s\S]*?text-shadow: var\(--detail-num-shadow\)/)
@@ -239,16 +239,16 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   // cells, resources, quality, traffic, footer) are told apart by
   // their border and shadow.
   assert.match(css, /\.lite-server-card \{[\s\S]*?--card-bg:\s*#ffffff/)
-  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset:\s*#ffffff/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-bg:\s*#232f3f/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#1c2b3d/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset:\s*#edf1f5/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-bg:\s*linear-gradient\(180deg, #26364a, #1e2c3e\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset:\s*#182636/)
   // Night B (2026-11-23): keep the dark sub-cards, strengthen the 3D
   // separation instead — brighter inset border and top highlight.
   // 3D softened 2026-12-05 at the user's request (weaker drop shadow and
   // top highlight, day and night). Both modes went flat 2026-12-05: no
   // inset highlight or inset shadow, only a soft outer drop shadow.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*#2c405a/)
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-border:\s*rgba\(0, 0, 0, 0\.35\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*inset 0 2px 6px rgba\(0, 0, 0, 0\.45\)/)
   // Scheme C label colors reverted to the pre-C defaults on 2026-11-23:
   // labels read --card-secondary, totals read --card-muted; the night-only
   // 11px label size was removed the same day so day and night label sizes
@@ -288,7 +288,7 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.match(latency, /probeAccentIndex/)
   assert.doesNotMatch(latency, /packetFillTone/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px solid color-mix\(in srgb, var\(--card-muted\) 16%, transparent\)/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?background:\s*var\(--card-probe-row\)/)
   assert.match(css, /align-items: baseline/)
   assert.match(css, /#159C82/)
   assert.match(css, /#347DDF/)
@@ -310,7 +310,7 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   // 360px phone card column because the cells use 2px side padding
   // (below); the blocks share one fixed 8px gap (the body flex gap),
   // with no per-block margin on top.
-  assert.match(css, /\.lite-server-card__resource-value \{[\s\S]*?font-size:\s*18px/)
+  assert.match(css, /\.lite-server-card__resource-value \{[\s\S]*?font-size:\s*20px/)
   assert.match(css, /\.lite-server-card__body \{[\s\S]*?gap:\s*8px/)
   // Narrow cards (<=399px): the four resource mini-cards use 8px 4px
   // padding and a 6px gap, so the widest max value ("100.0 %", ~64px at

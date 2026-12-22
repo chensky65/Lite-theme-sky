@@ -234,7 +234,7 @@ test("probe numbers sit in a fixed column at the far right; the strip width excl
   assert.equal(countFittingProbeBars(272, 30), 30)
   assert.match(css, /\.lite-probe-row__viz \{[^}]*flex-direction:\s*row/)
   assert.match(css, /\.lite-probe-row__viz \{[^}]*gap:\s*3px/)
-  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*63px/)
+  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*67px/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-top \{/)
 })
 
@@ -273,8 +273,8 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
   assert.match(css, /\.lite-server-card__resource \{[\s\S]*?box-shadow:\s*var\(--card-inset-shadow-sm\)/)
   // Both modes are flat: the small cards carry only a soft outer drop
   // shadow, no inset highlight (the 0.28 white inset is gone).
-  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:\s*0 4px 12px rgba\(0, 0, 0, 0\.30\), 0 1px 4px rgba\(0, 0, 0, 0\.25\)/)
-  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow-sm:\s*0 6px 14px rgba\(31, 52, 71, 0\.12\), 0 2px 5px rgba\(31, 52, 71, 0\.08\)/)
+  assert.match(css, /html\.dark \{[\s\S]*?--card-inset-shadow-sm:\s*inset 0 2px 6px rgba\(0, 0, 0, 0\.45\)/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow-sm:\s*inset 0 2px 6px rgba\(31, 52, 71, 0\.14\)/)
   assert.match(css, /\.lite-server-card__resources \{[\s\S]*?gap:\s*10px/)
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__resources \{[\s\S]*?gap:\s*6px/)
   // Narrow cards: the top up/down row shares the 6px gap (2026-12-05),
@@ -424,16 +424,16 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.doesNotMatch(css, /grid-template-rows:\s*subgrid/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-server-card__probes \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?border-bottom:\s*1px solid color-mix\(in srgb, var\(--card-muted\) 16%, transparent\)/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?background:\s*var\(--card-probe-row\)/)
   assert.doesNotMatch(css, /\.lite-probe-row:last-child \{[\s\S]*?border-bottom:\s*0/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="green"\] \{[\s\S]*?background:\s*#22c55e/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="amber"\] \{[\s\S]*?background:\s*#eab308/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="coral"\] \{[\s\S]*?background:\s*#ef4444/)
   assert.match(css, /\.lite-probe-strip__bar\[data-tone="loss"\] \{[\s\S]*?background:\s*#a855f7/)
-  assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*color:\s*#d97706/)
-  assert.match(css, /html\.dark \.lite-probe-row__viz-delay b\[data-tone="amber"\] \{[\s\S]*?color:\s*#eab308/)
-  assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="green"\] \{[\s\S]*?color:\s*#22c55e/)
+  assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*color:\s*var\(--card-text\)/)
+  assert.match(css, /html\.dark \.lite-probe-row__viz-delay b\[data-tone="amber"\] \{[\s\S]*?color:\s*var\(--card-text\)/)
+  assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="green"\] \{[\s\S]*?color:\s*var\(--card-text\)/)
   assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="coral"\] \{[\s\S]*?color:\s*#ef4444/)
   // Probe rows keep the original 39px height and a fixed 84px main
   // column (24px logo + 8px gap + 52px name/return column). There is
@@ -449,9 +449,9 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // numbers sit flush to the sub-card edges (the 6px inset was tried
   // and reverted at the user's request).
   // The viz fills the rest.
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?height:\s*39px/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?height:\s*44px/)
   assert.match(css, /\.lite-probe-row \{[\s\S]*?gap:\s*5px/)
-  assert.match(css, /\.lite-probe-row \{[\s\S]*?padding:\s*0 1px/)
+  assert.match(css, /\.lite-probe-row \{[\s\S]*?padding:\s*0 6px/)
   assert.match(css, /\.lite-probe-row__main \{[\s\S]*?flex:\s*0 0 84px/)
   assert.match(css, /\.lite-probe-row__main \{[\s\S]*?width:\s*84px/)
   assert.match(css, /\.lite-probe-row__main \{[\s\S]*?flex-direction:\s*column/)
@@ -545,7 +545,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // strip + numbers column, not a column of numbers line over a bars row.
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*63px/)
+  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*67px/)
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?align-items:\s*flex-end/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-top \{/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-col \{/)
@@ -603,8 +603,8 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // Both modes are flat like the reference card: no inset highlight and
   // no inset shadow, only a soft outer drop shadow; the border does
   // the edge work. Card colors, borders and layout are unchanged.
-  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 8px 24px rgba\(0, 0, 0, 0\.35\), 0 2px 6px rgba\(0, 0, 0, 0\.30\)/)
-  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*0 6px 14px rgba\(31, 52, 71, 0\.12\), 0 2px 5px rgba\(31, 52, 71, 0\.08\)/)
+  assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*inset 0 2px 6px rgba\(0, 0, 0, 0\.45\)/)
+  assert.match(css, /\.lite-server-card \{[\s\S]*?--card-inset-shadow:\s*inset 0 2px 6px rgba\(31, 52, 71, 0\.14\)/)
   assert.match(css, /html\.dark \.lite-server-card \{[\s\S]*?--card-num-shadow:\s*0 4px 10px rgba\(0, 0, 0, 0\.85\)/)
   assert.match(css, /html\.dark \.lite-server-card__meter,[\s\S]*?box-shadow:\s*inset 0 2px 5px rgba\(0, 0, 0, 0\.60\)/)
   assert.match(css, /\.lite-server-card__meter \{[\s\S]*?box-shadow:\s*inset 0 2px 4px rgba\(0, 0, 0, 0\.30\)/)
@@ -638,8 +638,8 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__name \{[^}]*font-size:\s*20px/)
   assert.match(css, /\.lite-server-card__speed \{[\s\S]*?font-size:\s*clamp\(22px, 7\.2cqi, 28px\)/)
   assert.match(css, /\.lite-server-card__speed small \{[^}]*white-space:\s*nowrap/)
-  assert.match(css, /\.lite-server-card__resource-value \{[^}]*font-size:\s*18px/)
-  assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*font-size:\s*12px/)
+  assert.match(css, /\.lite-server-card__resource-value \{[^}]*font-size:\s*20px/)
+  assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*font-size:\s*13px/)
   assert.match(css, /\.lite-server-card__quota-percent \{[^}]*font-size:\s*18px/)
   assert.match(css, /\.lite-server-card__footer-price \{[^}]*font-size:\s*24px/)
   // Card body padding tightened 2026-12-05 (was 8px 18px 12px, narrow

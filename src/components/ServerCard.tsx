@@ -1,5 +1,5 @@
-import ServerFlag from "@/components/ServerFlag"
 import OsLogo from "@/components/OsLogo"
+import ServerFlag from "@/components/ServerFlag"
 import ServerLatencySummary from "@/components/ServerLatencySummary"
 import TrafficBar from "@/components/TrafficBar"
 import { formatSpeed, formatTrafficBytesFor, splitFormattedMeasure } from "@/lib/format"
@@ -10,8 +10,8 @@ import { prefetchServerMonitor } from "@/lib/prefetch-monitor"
 import { loadUsagePercent } from "@/lib/meter-tone"
 import { RESOURCE_SWATCH } from "@/lib/theme-tokens"
 import { parseCardTags } from "@/lib/server-tags"
-import { GetOsName } from "@/lib/logo-class"
 import { readHideEmptyProbeWindow, readShowServerBandwidth, serverBandwidthLabel, shouldShowHomeProbeWindow } from "@/lib/theme-config"
+import { GetOsName } from "@/lib/logo-class"
 import { calcTrafficUsed, cn, formatLiteInfo, parsePublicNote } from "@/lib/utils"
 import { LiteServer } from "@/types/lite-api"
 import { useQueryClient } from "@tanstack/react-query"
@@ -153,9 +153,9 @@ export default function ServerCard({
             <span className="min-w-0">
               <strong className="lite-server-card__name block truncate" title={info.name}>{info.name}</strong>
             </span>
-            <span className="ml-auto flex shrink-0 items-center gap-1.5">
+            <span className="ml-auto flex shrink-0 items-center gap-2">
               <span className="lite-server-card__os-badge">
-                <OsLogo osName={systemName} className="size-[20px]" />
+                <OsLogo osName={systemName} className="size-[18px]" />
               </span>
               <ServerFlag country_code={info.country_code} className="lite-server-card__flag h-[18px] w-[26px] rounded-[3px]" />
             </span>
