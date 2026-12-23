@@ -1,9 +1,7 @@
 import ProbeHistoryStrip from "@/components/ProbeHistoryStrip"
 import {
   HOME_LATENCY_CARD_LIMIT,
-  HOME_LATENCY_HISTORY_LIMIT,
   type HomeLatencyTaskSummary,
-  countFittingProbeBars,
   formatProbeLatency,
   formatProbePacketLoss,
   hourPacketFillPercent,
@@ -12,7 +10,7 @@ import {
 import { probeAccentIndex } from "@/lib/home-probe-accent"
 import { returnLineForPingTask, returnLineQuality, type PublicReturnRoute } from "@/lib/home-return-route"
 import { readShowHomePacketLoss, readShowHomeReturnRoute } from "@/lib/theme-config"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
 
 function TaskProbeRow({
@@ -54,36 +52,6 @@ function TaskProbeRow({
     .filter(Boolean)
     .join(" · ")
 
-  // The numbers sit in a fixed column at the row's far right (delay on
-  // top, packet loss below), and the strip takes whatever width is left
-  // between the main column and the numbers column. Measure the strip
-  // element itself so the fitted bar count already excludes the numbers
-  // column and the gap — on a narrow card fewer bars fit, which is
-  // expected. The strip's width is the viz width minus the numbers
-  // column (fixed 67px) and the gap between them.
-  // All rows show the same slot count: fit the strip against the full
-  // history window (30 buckets, 2026-12-05), not against the longest
-  // row's data. Fitting against the data left a gap on wider cards —
-  // the phone strip fits 29 slots but the rows only had 27 buckets,
-  // so 2 slots sat empty at the right; capping by the window fills
-  // the strip and rows with fewer buckets show blank slots instead.
-  const stripRef = useRef<HTMLSpanElement>(null)
-  const [visibleCount, setVisibleCount] = useState(HOME_LATENCY_HISTORY_LIMIT)
-  useLayoutEffect(() => {
-    const strip = stripRef.current
-    if (!strip) return
-    const fit = () => {
-      const width = strip.clientWidth
-      if (width > 0) {
-        setVisibleCount(countFittingProbeBars(width, HOME_LATENCY_HISTORY_LIMIT))
-      }
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(strip)
-    return () => observer.disconnect()
-  }, [])
-
   return (
     <button
       type="button"
@@ -114,13 +82,10 @@ function TaskProbeRow({
             </span>
           ) : null}
         </span>
-        <span ref={stripRef} className="lite-probe-row__strip-wrap">
+        <span className="lite-probe-row__strip-wrap">
           <ProbeHistoryStrip
-            latency={summary.latencyHistory}
-            loss={summary.packetLossHistory}
+            summary={summary}
             label={`${summary.taskName} ${t("serverCard.latency")} ${latencyLabel}`}
-            internal={returnQuality === "internal"}
-            visibleCount={visibleCount}
           />
         </span>
       </span>

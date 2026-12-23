@@ -41,17 +41,14 @@ interface TaskBuckets {
 }
 
 const MINUTE_MS = 60_000
-const HOME_BUCKET_MS = 50_000
-const HOME_LATENCY_CACHE_KEY = "lite-home-latency-v4"
+const HOME_BUCKET_MS = 5 * MINUTE_MS
+const HOME_LATENCY_CACHE_KEY = "lite-home-latency-v5"
 const HOME_LATENCY_CACHE_MAX_AGE_MS = 5 * MINUTE_MS
 export const HOME_LATENCY_WINDOW_HOURS = 1
-// History buckets in the window: 1 hour of 50-second buckets
-// (2026-12-22, user: thinner bars, more of them, evenly filling).
-// This is the slot-count cap for the probe strips — a strip shows up to
-// this many slots (bars for buckets it has, blanks for missing ones),
-// so it always fills its fitted width instead of stopping at the
-// longest row's data.
-export const HOME_LATENCY_HISTORY_LIMIT = 72
+// Upstream probe health rails (2026-12-22, user: bars like upstream):
+// 1 hour of 5-minute buckets = 12 bars per row.
+export const HOME_LATENCY_BUCKET_COUNT = 12
+export const HOME_LATENCY_HISTORY_LIMIT = HOME_LATENCY_BUCKET_COUNT
 export const HOME_LATENCY_CARD_LIMIT = 4
 export const HOME_LATENCY_GREEN_MAX_MS = 80
 export const HOME_LATENCY_AMBER_MAX_MS = 180
@@ -128,103 +125,133 @@ export function lossBarTone(loss: number | null): LossBarTone {
   return "green"
 }
 
-/* Combined probe strip: one bar per bucket shows fluctuation (height) and
-   loss (color). Height does NOT compare absolute latency: every row's
-   median bucket latency maps to the same baseline height
-   (PROBE_STRIP_BASELINE_HEIGHT_PX), and a bucket only grows or shrinks
-   from there by how far it deviates from that row's median, clamped
-   to 2-20px. The deviation scale is separate per line type because the
-   intranet's latency is an order of magnitude lower: carrier lines use
-   PROBE_STRIP_FLUCTUATION_MS_PER_PX (3ms = 1px), intranet lines use
-   PROBE_STRIP_FLUCTUATION_MS_PER_PX_INTERNAL (0.5ms = 1px) — at the
-   carrier scale the intranet's sub-ms jitter would be invisible, and
-   at the intranet scale a carrier line would slam to the extremes.
-   A 0.77ms intranet row and a 148ms carrier row both read as one even
-   row and only their jitter shows. Color is purple only when the
-   bucket's packet loss exceeds 5% — the same threshold as the loss
-   number's purple-bold — so a trace of loss never reads as a lost row;
-   otherwise it follows the latency tone (green <= 80ms, amber <=
-   180ms, coral above 180ms), the same tiers as the delay number, so
-   the absolute level still shows through the color and the delay
-   number. */
-export const PROBE_STRIP_MAX_HEIGHT_PX = 20
-export const PROBE_STRIP_MIN_HEIGHT_PX = 2
-export const PROBE_STRIP_BASELINE_HEIGHT_PX = 12
-export const PROBE_STRIP_FLUCTUATION_MS_PER_PX = 3
-export const PROBE_STRIP_FLUCTUATION_MS_PER_PX_INTERNAL = 0.5
-export const PROBE_STRIP_LOSS_COLOR = "#a855f7"
-
-// Bar geometry (must match .lite-probe-strip__bar in index.css):
-// each bar is 3px wide, 1px gap between bars (259px strip = 65 bars).
-export const PROBE_STRIP_BAR_WIDTH_PX = 3
-export const PROBE_STRIP_BAR_GAP_PX = 1
-
-/**
- * How many fixed-width probe bars fit in the available strip width.
- * A bar plus its following gap is 4px; the last bar needs no trailing gap.
- * Returns at least 1 so the strip never renders empty, and never more
- * than the total buckets available.
- */
-export function countFittingProbeBars(availableWidth: number, total: number): number {
-  if (total <= 0 || availableWidth <= 0) return 0
-  const count = Math.floor((availableWidth + PROBE_STRIP_BAR_GAP_PX) / (PROBE_STRIP_BAR_WIDTH_PX + PROBE_STRIP_BAR_GAP_PX))
-  return Math.min(total, Math.max(1, count))
+/* Probe health rails, upstream style (nuomiiiii/Lite-theme,
+   2026-12-22, user: bars like upstream): 12 bars, one per 5-minute
+   bucket of the last hour. Height 6-10px by jitter within the row
+   (8-10px when the bucket has loss, 5px empty); tone coral when loss
+   > 5% or delay >= 180ms, amber when the bucket has any loss, else
+   green at 0.68 opacity. */
+function finiteNonNegativeOrNull(value: unknown): number | null {
+  if (value === null || value === undefined) return null
+  const number = Number(value)
+  return Number.isFinite(number) && number >= 0 ? number : null
 }
 
-export type ProbeStripBarTone = LatencyBarTone | "loss"
-
-/**
- * Median of the row's history buckets (finite, non-negative values only).
- * The strip baseline: a single spike must not drag the reference level.
- * Returns null when the row has no usable bucket.
- */
-export function probeHistoryMedian(latency: Array<number | null>): number | null {
-  const values = latency
-    .filter((value): value is number => value !== null && Number.isFinite(value) && value >= 0)
-    .sort((a, b) => a - b)
-  if (values.length === 0) return null
-  const middle = Math.floor(values.length / 2)
-  return values.length % 2 === 1 ? values[middle] : (values[middle - 1] + values[middle]) / 2
+export interface ProbeHealthBucket {
+  tone: LatencyBarTone
+  height: number
+  opacity: number
+  latency: number | null
+  packetLoss: number | null
 }
 
-/**
- * Bar height for one bucket: the row's median latency sits at the uniform
- * baseline height, and the bar only grows or shrinks from there by the
- * bucket's deviation (msPerPx ms = 1px; carrier lines 3ms, intranet
- * lines 0.5ms), clamped to 2-20px. A bucket at the median renders at
- * the baseline; a flat row renders as one even row. No baseline (no
- * usable history) renders at the baseline too. Missing samples stay a
- * short 2px bar.
- */
-export function probeStripBarHeight(
-  latency: number | null,
-  baseline: number | null,
-  msPerPx: number = PROBE_STRIP_FLUCTUATION_MS_PER_PX,
-): number {
-  if (latency === null || !Number.isFinite(latency) || latency < 0) return PROBE_STRIP_MIN_HEIGHT_PX
-  if (baseline === null || !Number.isFinite(baseline) || baseline < 0) return PROBE_STRIP_BASELINE_HEIGHT_PX
-  return Math.max(
-    5,
-    Math.min(
-      PROBE_STRIP_MAX_HEIGHT_PX,
-      Math.round(PROBE_STRIP_BASELINE_HEIGHT_PX + (latency - baseline) / msPerPx),
-    ),
-  )
+function rawBucketsFromSummary(
+  summary: Pick<HomeLatencySummary, "latency" | "packetLoss" | "latencyHistory" | "packetLossHistory" | "total" | "valid" | "interval">,
+  bucketCount: number,
+): Array<{ latency: number | null; packetLoss: number | null }> {
+  const latencyHistory = Array.isArray(summary.latencyHistory) ? summary.latencyHistory : []
+  const lossHistory = Array.isArray(summary.packetLossHistory) ? summary.packetLossHistory : []
+  const historyLen = Math.max(latencyHistory.length, lossHistory.length)
+
+  if (historyLen >= 2) {
+    const raw = Array.from({ length: historyLen }, (_, idx) => ({
+      latency: finiteNonNegativeOrNull(latencyHistory[idx] ?? null),
+      packetLoss: finiteNonNegativeOrNull(lossHistory[idx] ?? null),
+    }))
+    if (raw.length >= bucketCount) return raw.slice(raw.length - bucketCount)
+    const padCount = bucketCount - raw.length
+    return [
+      ...Array.from({ length: padCount }, () => ({ latency: null, packetLoss: null })),
+      ...raw,
+    ]
+  }
+
+  const total = finiteOrNull(summary.total)
+  const valid = finiteOrNull(summary.valid)
+  const latency = finiteNonNegativeOrNull(summary.latency)
+  const packetLoss = finiteNonNegativeOrNull(summary.packetLoss)
+  const hasSamples =
+    total !== null
+      ? total > 0
+      : valid !== null
+        ? valid > 0
+        : latency !== null || packetLoss !== null
+
+  if (!hasSamples) {
+    return Array.from({ length: bucketCount }, () => ({ latency: null, packetLoss: null }))
+  }
+
+  const interval = finiteOrNull(summary.interval)
+  let activeCount = bucketCount
+  if (total !== null && total > 0 && interval !== null && interval > 0) {
+    const expected = Math.max(1, Math.floor((HOME_LATENCY_WINDOW_HOURS * 3600) / interval))
+    if (total < expected * 0.85) {
+      activeCount = Math.max(1, Math.min(bucketCount, Math.round((total / expected) * bucketCount)))
+    }
+  }
+
+  const loss = packetLoss ?? 0
+  const lossBuckets = loss > 0 ? Math.max(1, Math.min(activeCount, Math.round((loss / 100) * activeCount))) : 0
+  const emptyPrefix = bucketCount - activeCount
+
+  return Array.from({ length: bucketCount }, (_, idx) => {
+    if (idx < emptyPrefix) return { latency: null, packetLoss: null }
+    const activeIdx = idx - emptyPrefix
+    const isLossBucket =
+      lossBuckets > 0 &&
+      Math.floor(((activeIdx + 1) * lossBuckets) / activeCount) > Math.floor((activeIdx * lossBuckets) / activeCount)
+    if (!isLossBucket) {
+      return { latency, packetLoss: 0 }
+    }
+    const bucketLoss = loss >= 100 ? 100 : loss > 5 ? Math.max(loss, 5.1) : loss
+    const spikeLatency =
+      bucketLoss >= 100
+        ? null
+        : latency !== null
+          ? Math.max(latency * 1.18, latency + 12)
+          : null
+    return { latency: spikeLatency, packetLoss: bucketLoss }
+  })
 }
 
-export function probeStripBarTone(latency: number | null, loss: number | null): ProbeStripBarTone {
-  // Purple only when the bucket's loss is meaningful (> 5%, matching the
-  // loss number's purple-bold threshold). A bucket with a trace of loss
-  // (e.g. 0.1%) now keeps its latency tone instead of turning the whole
-  // strip purple — the old "> 0" rule made Global/Meow look fully lost
-  // at only ~7% overall loss (2026-12-07).
-  if (loss !== null && Number.isFinite(loss) && loss > 5) return "loss"
-  // Same tiers as the delay number (latencyBarTone): green <= 80ms,
-  // amber 80-180ms, coral above 180ms, so a bar and the number agree.
-  if (latency === null || !Number.isFinite(latency) || latency < 0) return "empty"
-  if (latency > HOME_LATENCY_AMBER_MAX_MS) return "coral"
-  if (latency > HOME_LATENCY_GREEN_MAX_MS) return "amber"
-  return "green"
+export function buildProbeHealthBuckets(
+  summary: Pick<HomeLatencySummary, "latency" | "packetLoss" | "latencyHistory" | "packetLossHistory" | "total" | "valid" | "interval">,
+  bucketCount = HOME_LATENCY_BUCKET_COUNT,
+): ProbeHealthBucket[] {
+  const size = Math.max(1, Math.floor(bucketCount))
+  const raw = rawBucketsFromSummary(summary, size)
+  const validDelays = raw.map((item) => item.latency).filter((val): val is number => val !== null)
+  const maxDelay = validDelays.length > 0 ? Math.max(...validDelays) : 0
+  const minDelay = validDelays.length > 0 ? Math.min(...validDelays) : 0
+  const spread = Math.max(maxDelay - minDelay, maxDelay * 0.15, 1)
+
+  return raw.map((bucket) => {
+    if (bucket.latency === null && bucket.packetLoss === null) {
+      return {
+        tone: "empty",
+        height: 5,
+        opacity: 1,
+        latency: null,
+        packetLoss: null,
+      }
+    }
+
+    const loss = bucket.packetLoss ?? 0
+    const delay = bucket.latency
+    const jitterRatio = delay === null ? 1 : Math.min(1, Math.max(0, (delay - minDelay) / spread))
+    const height =
+      loss > 0
+        ? Math.min(10, Math.max(8, Math.round(8 + jitterRatio * 2)))
+        : Math.min(10, Math.max(6, Math.round(6 + jitterRatio * 4)))
+
+    if (loss > 5 || (delay !== null && delay >= HOME_LATENCY_AMBER_MAX_MS) || (delay === null && loss > 0)) {
+      return { tone: "coral", height, opacity: 0.95, latency: delay, packetLoss: bucket.packetLoss }
+    }
+    if (loss > 0) {
+      return { tone: "amber", height, opacity: 0.95, latency: delay, packetLoss: bucket.packetLoss }
+    }
+    return { tone: "green", height, opacity: 0.68, latency: delay, packetLoss: bucket.packetLoss }
+  })
 }
 
 export const PROBE_MISSING_VALUE = "—"
@@ -305,32 +332,6 @@ export function summarizeHomeLatencySamples(samples: HomeLatencySample[], histor
         packetLoss: bucket && bucket.totalCount > 0 ? (bucket.lostCount / bucket.totalCount) * 100 : null,
       }
     })
-    // Ping samples land every 60s but buckets are 50s wide, so every
-    // fifth bucket is structurally empty and showed as a periodic gap
-    // in the strip (2026-12-22). Fill an isolated empty bucket from
-    // its two neighbours; a real outage spans several buckets and
-    // stays empty.
-    for (let index = 1; index < history.length - 1; index += 1) {
-      const item = history[index]
-      const prev = history[index - 1]
-      const next = history[index + 1]
-      if (item.latency === null && prev.latency !== null && next.latency !== null) {
-        item.latency = (prev.latency + next.latency) / 2
-        if (item.packetLoss === null && prev.packetLoss !== null && next.packetLoss !== null) {
-          item.packetLoss = (prev.packetLoss + next.packetLoss) / 2
-        }
-      }
-    }
-    // Each 50s bucket holds a single 60s sample, so raw bucket latency
-    // jitter mapped straight to bar height looked jumpy (2026-12-22).
-    // Display history is a 3-bucket moving average; the summary latency
-    // and loss history stay raw.
-    const displayLatency = history.map((item, index) => {
-      if (item.latency === null) return null
-      const neighbours = [history[index - 1]?.latency, item.latency, history[index + 1]?.latency]
-        .filter((value): value is number => value !== null && value !== undefined)
-      return neighbours.reduce((sum, value) => sum + value, 0) / neighbours.length
-    })
     let windowLostCount = 0
     let windowTotalCount = 0
     for (const item of history) {
@@ -345,7 +346,7 @@ export function summarizeHomeLatencySamples(samples: HomeLatencySample[], histor
       taskName: task.taskName,
       latency: history.at(-1)?.latency ?? null,
       packetLoss: windowTotalCount > 0 ? (windowLostCount / windowTotalCount) * 100 : null,
-      latencyHistory: displayLatency,
+      latencyHistory: history.map((item) => item.latency),
       packetLossHistory: history.map((item) => item.packetLoss),
       updatedAt: latestTimestamp,
       total: windowTotalCount > 0 ? windowTotalCount : null,

@@ -19,10 +19,7 @@ import {
   latencyBarTone,
   lossBarTone,
   mapPingStatsToHomeLatency,
-  countFittingProbeBars,
-  probeHistoryMedian,
-  probeStripBarHeight,
-  probeStripBarTone,
+  buildProbeHealthBuckets,
   readHomeLatencyCache,
   summarizeHomeLatencySamples,
   writeHomeLatencyCache,
@@ -74,7 +71,7 @@ test("ignores stale or unrelated latency cache entries", () => {
 })
 
 test("keeps every ping task as a separate weighted summary", () => {
-  const bucket = 50_000
+  const bucket = 300_000
   const result = summarizeHomeLatencySamples(
     [sample("1", bucket, 20, 0, 10), sample("1", bucket, 40, 0.1, 10), sample("1", bucket * 2, 35, 0, 20), sample("2", bucket * 2, 80, 0, 5)],
     2,
@@ -83,7 +80,7 @@ test("keeps every ping task as a separate weighted summary", () => {
   assert.equal(result["node-a"].length, 2)
   const first = result["node-a"].find((item) => item.taskId === "1")!
   const second = result["node-a"].find((item) => item.taskId === "2")!
-  assert.ok(Math.abs((first.latencyHistory[0] || 0) - (560 / 19 + 35) / 2) < 0.0001) // 3-bucket display smoothing
+  assert.ok(Math.abs((first.latencyHistory[0] || 0) - 560 / 19) < 0.0001) // raw 5-minute bucket, upstream style
   assert.equal(first.packetLossHistory[0], 5)
   assert.equal(first.latency, 35)
   assert.equal(first.packetLoss, 2.5)
@@ -92,7 +89,7 @@ test("keeps every ping task as a separate weighted summary", () => {
 })
 
 test("keeps each task timeline continuous when records skip intervals", () => {
-  const bucket = 50_000
+  const bucket = 300_000
   const result = summarizeHomeLatencySamples([sample("1", bucket, 20, 1, 1), sample("1", bucket * 3, 30, 0, 1)], 3)["node-a"][0]
 
   assert.deepEqual(result.latencyHistory, [null, null, 30])
@@ -101,7 +98,7 @@ test("keeps each task timeline continuous when records skip intervals", () => {
 })
 
 test("weights a task loss rate by probe count", () => {
-  const bucket = 50_000
+  const bucket = 300_000
   const result = summarizeHomeLatencySamples([sample("1", bucket, null, 1, 2), sample("1", bucket * 2, 25, 0, 18)], 2)["node-a"][0]
 
   assert.equal(result.packetLoss, 10)
@@ -109,7 +106,7 @@ test("weights a task loss rate by probe count", () => {
 })
 
 test("keeps total packet loss visible without inventing latency", () => {
-  const result = summarizeHomeLatencySamples([sample("1", 50_000, null, 1, 12)])["node-a"][0]
+  const result = summarizeHomeLatencySamples([sample("1", 300_000, null, 1, 12)])["node-a"][0]
   assert.equal(result.latency, null)
   assert.equal(result.packetLoss, 100)
 })
@@ -169,21 +166,15 @@ test("homepage probe rows render latency and packet-loss history strips", () => 
   assert.match(summary, /ProbeHistoryStrip/)
   assert.doesNotMatch(summary, /LatencyHistoryBars/)
   assert.doesNotMatch(summary, /PacketLossHistoryBars/)
-  assert.match(summary, /packetLossHistory/)
+  assert.match(summary, /summary=\{summary\}/)
   const strip = readFileSync(new URL("../src/components/ProbeHistoryStrip.tsx", import.meta.url), "utf8")
-  assert.match(strip, /probeStripBarTone/)
-  assert.match(strip, /probeStripBarHeight/)
-  assert.match(strip, /probeHistoryMedian/)
-  assert.match(strip, /FLUCTUATION_MS_PER_PX_INTERNAL/)
-  // A row with fewer buckets than the slot count pads the front with
-  // blank slots (2026-12-05) instead of showing fewer bars.
-  assert.match(strip, /lite-probe-strip__blank/)
-  assert.match(summary, /internal=\{returnQuality === "internal"\}/)
+  assert.match(strip, /buildProbeHealthBuckets/)
+  assert.match(summary, /summary=\{summary\}/)
 })
 
 test("probe strips fill the fitted width (window cap) and the dark shell paints #1a2836", () => {
   const summary = readFileSync(new URL("../src/components/ServerLatencySummary.tsx", import.meta.url), "utf8")
-  assert.match(summary, /countFittingProbeBars\(width, HOME_LATENCY_HISTORY_LIMIT\)/)
+  assert.doesNotMatch(summary, /countFittingProbeBars/)
   assert.doesNotMatch(summary, /maxHistoryLength/)
   const shell = readFileSync(new URL("../index.html", import.meta.url), "utf8")
   // The static shell paints the page (html/body/#root use --bg with
@@ -213,29 +204,21 @@ test("probe numbers sit in a fixed column at the far right; the strip width excl
   // 360px card 28 bars (strip 142px, 28*4 + 27*1 = 139). Wide cards
   // already show all 30 bars, capped by history — a 500px desktop card
   // leaves a 272px strip, still all 30.
-  assert.match(summary, /countFittingProbeBars/)
-  assert.match(summary, /stripRef/)
+  assert.doesNotMatch(summary, /countFittingProbeBars/)
   assert.match(summary, /lite-probe-row__strip-wrap/)
   assert.match(summary, /lite-probe-row__viz-numbers/)
-  assert.match(summary, /visibleCount=\{visibleCount\}/)
   // The slot count is the full history window (2026-12-05): every row
   // fits against the 30-bucket window, and rows with fewer buckets
   // show blank slots for the missing ones.
-  assert.match(summary, /HOME_LATENCY_HISTORY_LIMIT/)
   assert.match(summary, /lite-probe-row__viz-delay-value">\{latency\.value\}/)
   assert.match(summary, /lite-probe-row__viz-delay-unit">\{latency\.unit\}/)
   assert.match(summary, /<span>\{lossLabel\}<\/span>/)
   assert.doesNotMatch(summary, /lite-probe-row__viz-top/)
   assert.doesNotMatch(summary, /probeStripBarsWidth/)
   assert.doesNotMatch(summary, /barsWidth/)
-  assert.equal(countFittingProbeBars(146, 72), 36)
-  assert.equal(countFittingProbeBars(154, 72), 38)
-  assert.equal(countFittingProbeBars(158, 72), 39)
-  assert.equal(countFittingProbeBars(142, 72), 35)
-  assert.equal(countFittingProbeBars(272, 72), 68)
   assert.match(css, /\.lite-probe-row__viz \{[^}]*flex-direction:\s*row/)
   assert.match(css, /\.lite-probe-row \{[^}]*gap:\s*12px/)
-  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*71px/)
+  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*78px/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-top \{/)
 })
 
@@ -292,71 +275,22 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__name \{[\s\S]*?font-size:\s*18px/)
 })
 
-test("combined probe strip: loss turns the bar purple, latency over 180ms turns it red", () => {
-  // Any packet loss gets its own purple tone so it never reads as high
-  // latency: a 160ms bucket with loss is "loss", not amber.
-  assert.equal(probeStripBarTone(160, 2.1), "amber")
-  assert.equal(probeStripBarTone(13, 0.1), "green")
-  // No loss: the latency tiers decide — green <= 80ms, amber 80-180ms,
-  // coral above 180ms — the same tiers as the delay number.
-  assert.equal(probeStripBarTone(160, 0), "amber")
-  assert.equal(probeStripBarTone(13, 0), "green")
-  assert.equal(probeStripBarTone(180, 0), "amber")
-  assert.equal(probeStripBarTone(180.1, 0), "coral")
-  assert.equal(probeStripBarTone(200, 0), "coral")
-  assert.equal(probeStripBarTone(null, 0), "empty")
-  assert.equal(probeStripBarTone(null, null), "empty")
-  // Height no longer scales with absolute latency: every row's median
-  // maps to the same 12px baseline and a bucket only grows or shrinks
-  // from there by its deviation, clamped to 2-20px. Carrier lines use
-  // 3ms = 1px; intranet lines use their own finer 0.5ms = 1px (passed
-  // as the third argument) because their sub-ms jitter would be
-  // invisible at the carrier scale. A flat row renders as one even
-  // 12px row; missing samples stay 2px.
-  assert.equal(probeStripBarHeight(null, 148), 2)
-  assert.equal(probeStripBarHeight(-4, 148), 2)
-  assert.equal(probeStripBarHeight(148, 148), 12)
-  assert.equal(probeStripBarHeight(151, 148), 13)
-  assert.equal(probeStripBarHeight(145, 148), 11)
-  assert.equal(probeStripBarHeight(160, 148), 16)
-  assert.equal(probeStripBarHeight(138, 148), 9)
-  assert.equal(probeStripBarHeight(178, 148), 20)
-  assert.equal(probeStripBarHeight(118, 148), 5)
-  assert.equal(probeStripBarHeight(108, 148), 5)
-  assert.equal(probeStripBarHeight(400, 148), 20)
-  assert.equal(probeStripBarHeight(0.77, 0.8), 12)
-  assert.equal(probeStripBarHeight(0.6, 0.8), 12)
-  assert.equal(probeStripBarHeight(148, null), 12)
-  // Intranet scale: 0.5ms = 1px, so a 0.5ms wobble on a 0.8ms line
-  // reads the same as a 3ms wobble on a 148ms line.
-  assert.equal(probeStripBarHeight(0.8, 0.8, 0.5), 12)
-  assert.equal(probeStripBarHeight(1.3, 0.8, 0.5), 13)
-  assert.equal(probeStripBarHeight(0.3, 0.8, 0.5), 11)
-  assert.equal(probeStripBarHeight(2.3, 0.8, 0.5), 15)
-  assert.equal(probeStripBarHeight(0.0, 0.8, 0.5), 10)
-  assert.equal(probeStripBarHeight(3.0, 0.8, 0.5), 16)
-  assert.equal(probeStripBarHeight(151, 148, 3), 13)
-  // The baseline is the median of the usable buckets: a single spike
-  // does not move it, and missing buckets are ignored.
-  assert.equal(probeHistoryMedian([146, 150, 147, 152, 148]), 148)
-  assert.equal(probeHistoryMedian([146, 150, 147, 152]), 148.5)
-  assert.equal(probeHistoryMedian([0.7, 0.9, 0.8, 1.1, 0.6]), 0.8)
-  assert.equal(probeHistoryMedian([null, 150, null, 148, null]), 149)
-  assert.equal(probeHistoryMedian([null, null]), null)
-  assert.equal(probeHistoryMedian([]), null)
-})
-
-test("probe strip: bar count is measured from the strip width, extras dropped", () => {
-  // 65 bars at 3px + 1px gap = 259px exactly (the 394px card strip).
-  assert.equal(countFittingProbeBars(259, 72), 65)
-  assert.equal(countFittingProbeBars(258, 72), 64)
-  // A 100px strip fits 25 bars (25*3 + 24*1 = 99).
-  assert.equal(countFittingProbeBars(100, 72), 25)
-  // Never more than the buckets available, never empty.
-  assert.equal(countFittingProbeBars(500, 12), 12)
-  assert.equal(countFittingProbeBars(3, 72), 1)
-  assert.equal(countFittingProbeBars(0, 30), 0)
-  assert.equal(countFittingProbeBars(200, 0), 0)
+test("upstream health rails: 12 buckets, tone and height like upstream", () => {
+  const buckets = buildProbeHealthBuckets({
+    latency: 163.66, packetLoss: 13,
+    latencyHistory: [null, 160, 163, 166, 185, 40, 42, 41, 160, 162, 161, 163],
+    packetLossHistory: [null, 0, 0, 0, 0, 0, 2, 0, 13, 0, 0, 0],
+  })
+  assert.equal(buckets.length, 12)
+  assert.deepEqual(buckets[0], { tone: "empty", height: 5, opacity: 1, latency: null, packetLoss: null })
+  // 160-166ms with no loss stays green upstream (not amber), 0.68 opacity.
+  assert.equal(buckets[1].tone, "green")
+  assert.equal(buckets[1].opacity, 0.68)
+  // Delay >= 180ms is coral; any loss is amber; loss > 5% is coral.
+  assert.equal(buckets[4].tone, "coral")
+  assert.equal(buckets[6].tone, "amber")
+  assert.equal(buckets[8].tone, "coral")
+  for (const b of buckets.slice(1)) assert.ok(b.height >= 6 && b.height <= 10)
 })
 
 test("maps ping metric stats onto per-task home summaries", () => {
@@ -377,15 +311,15 @@ test("maps ping metric stats onto per-task home summaries", () => {
   assert.equal(result["node-a"][1].taskName, "Tokyo")
 })
 
-test("pads ping-stat histories to the full 72-dot window with the latest sample last", () => {
+test("pads ping-stat histories to the full 12-bucket window with the latest sample last", () => {
   const result = mapPingStatsToHomeLatency([{ entity_id: "node-a", task_id: "1", name: "Shanghai", latest: 42, loss: 2 }])
   const summary = result["node-a"][0]
-  assert.equal(summary.latencyHistory.length, 72)
-  assert.deepEqual(summary.latencyHistory.slice(0, 71), Array(71).fill(null))
-  assert.equal(summary.latencyHistory[71], 42)
-  assert.equal(summary.packetLossHistory.length, 72)
-  assert.deepEqual(summary.packetLossHistory.slice(0, 71), Array(71).fill(null))
-  assert.equal(summary.packetLossHistory[71], 2)
+  assert.equal(summary.latencyHistory.length, 12)
+  assert.deepEqual(summary.latencyHistory.slice(0, 11), Array(11).fill(null))
+  assert.equal(summary.latencyHistory[11], 42)
+  assert.equal(summary.packetLossHistory.length, 12)
+  assert.deepEqual(summary.packetLossHistory.slice(0, 11), Array(11).fill(null))
+  assert.equal(summary.packetLossHistory[11], 2)
 })
 
 test("treats zero-sample ping stats as empty instead of a full green bar", () => {
@@ -414,10 +348,10 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(latency, /lite-probe-row__return/)
   assert.match(latency, /lite-probe-row__viz-delay/)
   assert.match(latency, /lite-probe-row__viz-loss/)
-  assert.match(bars, /probeStripBarTone/)
+  assert.match(bars, /buildProbeHealthBuckets/)
   assert.match(bars, /lite-probe-strip/)
   assert.match(bars, /lite-probe-strip__bar/)
-  assert.match(bars, /data-tone=\{tone\}/)
+  assert.match(bars, /data-tone=\{bucket\.tone\}/)
   assert.match(css, /data-tone="green"/)
   assert.doesNotMatch(latency, /lite-probe-chip/)
   assert.doesNotMatch(latency, /grid-cols-2|stackProbes|col-span-2/)
@@ -439,7 +373,12 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__quality \{[\s\S]*?margin:\s*12px 0/)
   assert.match(css, /\.lite-server-card__bottom \{[\s\S]*?margin:\s*0 -16px/)
   assert.doesNotMatch(latency, /operatorLogo/)
-  assert.match(css, /\.lite-probe-row:last-child::after \{[^}]*display:\s*none/)
+  assert.match(css, /\.lite-server-card__probes\[data-count="4"\] \.lite-probe-row:last-child::after \{[^}]*display:\s*none/)
+  // Three-row cards stack top-down and leave one empty row below:
+  // the frame reserves four rows and is not pushed to the bottom.
+  assert.match(css, /\.lite-server-card__probes \{[^}]*min-height:\s*226px/)
+  assert.match(css, /\.lite-server-card__probes \{[^}]*justify-content:\s*flex-start/)
+  assert.doesNotMatch(css, /\.lite-server-card__probes \{[^}]*margin-top:\s*auto/)
   assert.match(css, /\.lite-probe-row::after \{[\s\S]*?background:\s*var\(--card-probe-divider\)/)
   assert.match(css, /\.lite-probe-row::before \{[\s\S]*?width:\s*3px/)
   assert.match(css, /\.lite-probe-row\[data-edge="green"\]::before \{[\s\S]*?background:\s*#22c55e/)
@@ -449,12 +388,12 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(latency, /data-edge=\{edgeTone\}/)
   // Edge bar is latency-tier only; loss purple stays on strip/number.
   assert.match(latency, /const edgeTone = latencyBarTone\(summary\.latency\)/)
-  assert.doesNotMatch(latency, /probeStripBarTone/)
+  assert.doesNotMatch(latency, /buildProbeHealthBuckets/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?display:\s*flex/)
-  assert.match(css, /\.lite-probe-strip__bar\[data-tone="green"\] \{[\s\S]*?background:\s*#22c55e/)
-  assert.match(css, /\.lite-probe-strip__bar\[data-tone="amber"\] \{[\s\S]*?background:\s*#eab308/)
-  assert.match(css, /\.lite-probe-strip__bar\[data-tone="coral"\] \{[\s\S]*?background:\s*#ef4444/)
-  assert.match(css, /\.lite-probe-strip__bar\[data-tone="loss"\] \{[\s\S]*?background:\s*#a855f7/)
+  assert.match(css, /\.lite-probe-strip__bar\[data-tone="green"\] \{[\s\S]*?background:\s*#26cf6e/)
+  assert.match(css, /\.lite-probe-strip__bar\[data-tone="amber"\] \{[\s\S]*?background:\s*#f5a623/)
+  assert.match(css, /\.lite-probe-strip__bar\[data-tone="coral"\] \{[\s\S]*?background:\s*#ff6242/)
+  assert.match(css, /\.lite-probe-strip__bar\[data-tone="empty"\] \{[\s\S]*?background:\s*#283748/)
   assert.match(css, /\.lite-probe-row__viz-delay b \{[^}]*color:\s*var\(--card-text\)/)
   assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="amber"\] \{[\s\S]*?color:\s*#eab308/)
   assert.match(css, /\.lite-probe-row__viz-delay b\[data-tone="green"\] \{[\s\S]*?color:\s*#22c55e/)
@@ -535,7 +474,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // strip + numbers column, not a column of numbers line over a bars row.
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?display:\s*flex/)
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?flex-direction:\s*column/)
-  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*71px/)
+  assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?width:\s*78px/)
   assert.match(css, /\.lite-probe-row__viz-numbers \{[\s\S]*?align-items:\s*flex-end/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-top \{/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-col \{/)
@@ -545,9 +484,12 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.doesNotMatch(css, /\.lite-probe-row__viz-nums \{/)
   assert.doesNotMatch(css, /\.lite-probe-row__viz-bars \{/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?display:\s*flex/)
-  assert.match(css, /\.lite-probe-strip \{[^}]*height:\s*20px/)
+  assert.match(css, /\.lite-probe-strip \{[^}]*height:\s*11px/)
+  // Strip is a short ~96px block (2026-12-22, user reference:
+  // full-width read too long); bar count is measured from it.
+  assert.doesNotMatch(css, /\.lite-probe-row__strip-wrap \{[^}]*width:\s*min\(96px/)
   assert.match(css, /\.lite-probe-strip \{[\s\S]*?align-items:\s*flex-end/)
-  assert.match(css, /\.lite-probe-strip \{[^}]*gap:\s*1px/)
+  assert.match(css, /\.lite-probe-strip \{[^}]*gap:\s*2\.5px/)
   // One combined strip: each bar is a fixed 3px wide, left-aligned one
   // bar-width after the name column. The strip measures its own width
   // and only renders the most recent bars that fit (countFittingProbeBars);
@@ -558,8 +500,8 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.doesNotMatch(css, /\.lite-probe-strip \{[^}]*justify-content:\s*space-between/)
   assert.doesNotMatch(css, /\.lite-probe-strip \{[^}]*display:\s*grid/)
   assert.doesNotMatch(css, /\.lite-probe-strip \{[^}]*margin-left:\s*auto/)
-  assert.match(css, /\.lite-probe-strip__bar \{[\s\S]*?flex:\s*0 0 3px/)
-  assert.match(css, /\.lite-probe-strip__bar \{[\s\S]*?min-width:\s*0/)
+  assert.match(css, /\.lite-probe-strip__bar \{[\s\S]*?width:\s*3px/)
+  assert.match(css, /\.lite-probe-strip__bar \{[\s\S]*?border-radius:\s*1\.5px/)
   assert.doesNotMatch(css, /\.lite-probe-strip__bar \{[^}]*width:\s*1px/)
   assert.doesNotMatch(css, /\.lite-probe-strip__bar \{[^}]*aspect-ratio:/)
   assert.doesNotMatch(css, /\.lite-probe-strip__bar \{[^}]*max-width:/)
@@ -607,6 +549,12 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // raised emblems instead of flat print.
   assert.match(css, /\.lite-server-card__flag \{[\s\S]*?filter:\s*var\(--card-icon-shadow\)/)
   assert.match(css, /\.lite-server-card__os-badge svg \{[\s\S]*?filter:\s*var\(--card-icon-shadow\)/)
+  // Only Japan's flag carries a hairline edge so its white field stays
+  // visible on the light card: dark ink by day, light by night. The
+  // generic flag rule stays borderless for every other country.
+  assert.doesNotMatch(css, /\.lite-flag \{[^}]*border:/)
+  assert.match(css, /\.lite-flag--jp \{[^}]*border:\s*1px solid rgba\(31, 52, 71, 0\.28\)/)
+  assert.match(css, /html\.dark \.lite-flag--jp \{[^}]*border-color:\s*rgba\(255, 255, 255, 0\.28\)/)
   // VPS name and online-duration pill carry the depth too, with a
   // stronger two-layer shadow so the header row reads clearly raised.
   // (VPS name shadow removed 2026-11-20 at the user's request; the

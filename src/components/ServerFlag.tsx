@@ -9,9 +9,12 @@ const ALIASES: Record<string, string> = {
 
 type FlagComponent = (props: SVGProps<SVGSVGElement>) => ReactElement
 
+function normalizeCountryCode(countryCode: string) {
+  return ALIASES[countryCode.trim().toUpperCase()] || countryCode.trim().toUpperCase()
+}
+
 function resolveFlag(countryCode: string) {
-  const normalized = ALIASES[countryCode.trim().toUpperCase()] || countryCode.trim().toUpperCase()
-  return (FlagIcons as Record<string, FlagComponent | undefined>)[normalized]
+  return (FlagIcons as Record<string, FlagComponent | undefined>)[normalizeCountryCode(countryCode)]
 }
 
 export default function ServerFlag({
@@ -32,6 +35,7 @@ export default function ServerFlag({
       aria-hidden
       className={cn(
         "lite-flag pointer-events-none block shrink-0 overflow-hidden",
+        normalizeCountryCode(country_code) === "JP" && "lite-flag--jp",
         size === "lg" ? "h-[18px] w-[27px]" : "h-[15px] w-[22px]",
         className,
       )}

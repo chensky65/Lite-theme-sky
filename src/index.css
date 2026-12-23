@@ -640,10 +640,16 @@ html.dark .lite-server-card__name {
 .lite-server-card__probes {
   display: flex;
   min-width: 0;
+  /* Reserve four rows (4*56px + 2px frame) so a card with only
+     three probe rows stacks them top-down at the same row height
+     and leaves one empty row below, keeping card heights aligned
+     with four-row cards (2026-12-22, user). */
+  min-height: 226px;
+  box-sizing: border-box;
   flex: 0 0 auto;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 0;
-  margin-top: auto;
   overflow: hidden;
   border: 1px solid var(--card-probe-frame);
   border-radius: 12px;
@@ -687,9 +693,11 @@ html.dark .lite-server-card__name {
   background: var(--card-probe-divider);
 }
 
-/* Last row drops its divider: the frame's bottom edge is the
-   closing line, so there is no double line. */
-.lite-probe-row:last-child::after {
+/* With all four rows present the last row drops its divider: the
+   frame's bottom edge is the closing line, so there is no double
+   line. With fewer rows the last row keeps its divider above the
+   empty space below. */
+.lite-server-card__probes[data-count="4"] .lite-probe-row:last-child::after {
   display: none;
 }
 
@@ -885,23 +893,9 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"]
   color: #ffffff;
 }
 
-/* Probe viz: the history strip on the left, the numbers in a fixed
-   column at the far right — delay on top, packet loss below, both
-   right-aligned. The strip is 20px tall (raised slightly from 16px);
-   bar height shows fluctuation only (median = 12px baseline, 2px
-   minimum, 20px maximum). The strip
-   measures its own width and only renders the most recent bars that
-   fit (see countFittingProbeBars); extras are dropped, never shrunk
-   and never spilling past the row. The numbers column is a fixed 63px
-   wide (the carrier delay "143.60 ms" is about 62px, measured
-   2026-12-05; the intranet delay is shorter, so a per-row width let
-   its strip fit one extra bar) and the strip simply takes whatever
-   width is left, so narrow cards show fewer bars. Bar
-   color follows the latency tiers (green <= 80ms, amber <= 180ms,
-   coral above 180ms) — the same tiers as the delay number — except a
-   bucket with any packet loss, which is purple like the loss number.
-   The 14px for two extra bars came from the row gap (4px to 2px),
-   the viz gap (8px to 4px) and the numbers min-width (68px to 60px). */
+/* Probe viz: upstream health rails under the name (12 bars, see
+   .lite-probe-strip), numbers in a fixed column at the far right —
+   delay on top, packet loss below, both right-aligned. */
 .lite-probe-row__viz {
   display: flex;
   flex: 0 0 auto;
@@ -910,9 +904,10 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"]
   align-items: center;
 }
 
+/* Upstream health rails (2026-12-22): 12 bars x 3px + 2.5px gaps
+   = 63.5px block under the name, like upstream. */
 .lite-probe-row__strip-wrap {
   display: flex;
-  width: 100%;
   flex: 0 0 auto;
   min-width: 0;
   align-items: flex-end;
@@ -921,12 +916,12 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"]
 .lite-probe-row__viz-numbers {
   display: flex;
   flex: 0 0 auto;
-  /* Fixed 71px (2026-12-22): widest delay text ("999.99 ms" at 17px)
-     measures ~67px and widest loss text ~66px, so 71px fits both and
-     frees 15px from the old 86px column for the strip — three more
-     4px bars at 1px gap (49 -> 52 on a 394px card, strip 244 -> 259px).
-     Do not shrink below 71px or the delay text clips. */
-  width: 71px;
+  /* Fixed 78px (2026-12-22): widest delay text ("999.99 ms" at 17px)
+     measures ~67px; loss text grew to 12px (label 11px) at the user's
+     request, so the column widened from 71px to keep the widest loss
+     text ("丢包率 100.0%") inside. The strip is a fixed short block
+     now, so the extra 7px only narrows the empty middle. */
+  width: 78px;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
@@ -935,72 +930,59 @@ html.dark .lite-probe-row__main .lite-probe-row__return[data-quality="internal"]
 }
 
 .lite-probe-strip {
-  position: relative;
   display: flex;
-  width: 100%;
-  height: 20px;
+  height: 11px;
+  margin-top: 4px;
   align-items: flex-end;
-  gap: 1px;
+  gap: 2.5px;
 }
-
 
 .lite-probe-strip__bar {
-  position: relative;
-  flex: 0 0 3px;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 2px 2px 0 0;
-  background: var(--card-line);
+  display: inline-block;
+  width: 3px;
+  flex: none;
+  border-radius: 1.5px;
+  background: #283748;
 }
 
-/* Empty slot for a missing history bucket (2026-12-05): same 3px pitch
-   as a bar, but fully transparent, so a row with fewer buckets shows
-   blank space at the front instead of fewer bars. */
-.lite-probe-strip__blank {
-  flex: 0 0 3px;
-  min-width: 0;
-}
-
-/* Probe tier colors (literal hex, not the global --card-amber /
-   --card-danger: the probe tiers are yellow #eab308 and red #ef4444,
-   and loss is purple #a855f7 like the loss number above 5%). */
+/* Upstream tone colors (dark): green #26cf6e, amber #f5a623,
+   danger #ff6242, empty #283748. */
 .lite-probe-strip__bar[data-tone="green"] {
-  background: #22c55e;
+  background: #26cf6e;
 }
 
 .lite-probe-strip__bar[data-tone="amber"] {
-  background: #eab308;
+  background: #f5a623;
 }
 
 .lite-probe-strip__bar[data-tone="coral"] {
-  background: #ef4444;
-}
-
-.lite-probe-strip__bar[data-tone="loss"] {
-  background: #a855f7;
+  background: #ff6242;
 }
 
 .lite-probe-strip__bar[data-tone="empty"] {
-  background: var(--card-muted);
-  opacity: 0.55;
+  background: #283748;
 }
 
-/* Light-mode bars run brighter (2026-12-16): the dark-mode tier
-   colors read dull on white sub-cards. */
+/* Upstream tone colors (light): green #18a957, amber #ea9215,
+   danger #f04428, empty #dce4ec. */
+html:not(.dark) .lite-probe-strip__bar {
+  background: #dce4ec;
+}
+
 html:not(.dark) .lite-probe-strip__bar[data-tone="green"] {
-  background: #16a34a;
+  background: #18a957;
 }
 
 html:not(.dark) .lite-probe-strip__bar[data-tone="amber"] {
-  background: #d97706;
+  background: #ea9215;
 }
 
 html:not(.dark) .lite-probe-strip__bar[data-tone="coral"] {
-  background: #dc2626;
+  background: #f04428;
 }
 
-html:not(.dark) .lite-probe-strip__bar[data-tone="loss"] {
-  background: #9333ea;
+html:not(.dark) .lite-probe-strip__bar[data-tone="empty"] {
+  background: #dce4ec;
 }
 
 /* Light-mode delay numbers use the deepened light tier colors, the
@@ -1080,9 +1062,10 @@ html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] b {
   align-items: baseline;
   justify-content: flex-end;
   gap: 3px;
-  font-size: 10px;
+  /* 12px (2026-12-22, user: loss text a size bigger; was 10px). */
+  font-size: 12px;
   font-weight: 550;
-  line-height: 13px;
+  line-height: 15px;
   color: var(--card-secondary);
   white-space: nowrap;
   text-shadow: var(--card-num-shadow);
@@ -1091,7 +1074,7 @@ html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] b {
 /* Loss label is the quietest text in the row; only the percent
    carries weight/color (hierarchy, 2026-12-22). */
 .lite-probe-row__viz-loss > span {
-  font-size: 9px;
+  font-size: 11px;
   opacity: 0.75;
 }
 
@@ -2086,6 +2069,20 @@ html.dark .lite-home-overview {
   flex-shrink: 0;
   overflow: hidden;
   line-height: 0;
+}
+
+/* Only Japan's flag gets a hairline edge: its white field would
+   otherwise vanish on the light card, leaving only the red disc.
+   Dark ink by day, light ink by night; border-box keeps the flag's
+   outer size unchanged. Other flags stay borderless. */
+.lite-flag--jp {
+  box-sizing: border-box;
+  border: 1px solid rgba(31, 52, 71, 0.28);
+  border-radius: 3px;
+}
+
+html.dark .lite-flag--jp {
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .lite-flag svg {

@@ -81,7 +81,7 @@ export default function ServerCard({
   // (traffic_limit 0) the block still shows, just without the bar,
   // total or percentage — see TrafficBar.
   const showTraffic = info.traffic_limit > 0 || trafficUsed > 0
-  const showFooter = Boolean(parsedData?.billingDataMod || showTags || showBandwidth)
+  const showFooter = true
   const showProbeWindow = shouldShowHomeProbeWindow(latencySummaries?.length ?? 0, readHideEmptyProbeWindow())
   const openDetail = () => {
     saveHomeScroll()
@@ -186,7 +186,9 @@ export default function ServerCard({
                     />
                   ) : null}
                   {(showTags || showBandwidth) ? (
-                    <div className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-[11px] gap-y-1.5">
+                    <div
+                      className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-[11px] gap-y-1.5"
+                    >
                       {showTags ? <PlanInfo parsedData={parsedData} tags={serverInfo.tags} /> : null}
                       {showBandwidth ? (
                         <span className="lite-server-card__bandwidth">

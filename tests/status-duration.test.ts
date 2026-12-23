@@ -45,17 +45,20 @@ test("status dot is a breathing green dot before the name, red and static offlin
   assert.doesNotMatch(css, /lite-server-card__duration/)
 })
 
-test("server card puts a breathing dot, name top-left, logo + flag top-right, no uptime display", () => {
+test("server card puts a breathing dot, name top-left, logo + flag top-right, no uptime", () => {
   const card = readFileSync(new URL("../src/components/ServerCard.tsx", import.meta.url), "utf-8")
   assert.match(card, /lite-server-card__status-dot/)
   assert.match(card, /lite-server-card__status-dot--offline/)
   // Hero flex: 8px (gap-2) between the dot and the name, matching the
   // reference spacing (2026-12-04: dot 12px, gap 8-9px, name 20px).
   assert.match(card, /flex min-w-0 items-center gap-2/)
-  // Right group (ml-auto): OS logo + flag only; no uptime display
-  // (pill tried 2026-12-18 scheme C, removed same day at user's word).
+  // Right group (ml-auto): OS logo + flag only. No uptime readout:
+  // the footer uptime proposal was dropped at the user's word
+  // (2026-12-23), never back as a pill or footer text.
   assert.doesNotMatch(card, /uptime-pill/)
   assert.doesNotMatch(card, /已在线|已离线/)
+  assert.doesNotMatch(card, /formatFooterUptime/)
+  assert.doesNotMatch(card, /footer-uptime/)
   assert.match(card, /lite-server-card__os-badge[\s\S]*?lite-server-card__flag/)
   assert.match(card, /ml-auto flex shrink-0 items-center/)
   // No old duration pill, no live-ticking.
