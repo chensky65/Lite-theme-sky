@@ -231,12 +231,10 @@ test("design review (2026-11-25): hierarchy, red loss, unified cards, thick traf
   // the loss line shows its label ("丢包率 0.0%"). Loss bars are the
   // same purple (#a855f7), so loss reads as one color everywhere it
   // is highlighted; the old orange (#f97316) is gone entirely.
-  assert.match(summary, /data-bad=\{summary\.packetLoss !== null && summary\.packetLoss > 5 \? "true" : "false"\}/)
-  assert.doesNotMatch(summary, /data-bad=\{[^}]*packetLoss > 0/)
+  assert.match(summary, /data-bad=\{summary\.packetLoss !== null && summary\.packetLoss >= 0\.05 \? "true" : "false"\}/)
   assert.match(css, /\.lite-probe-row__viz-loss \{[\s\S]*?color:\s*var\(--card-secondary\)/)
-  assert.match(css, /\.lite-probe-row__viz-loss\[data-bad="true"\] b \{[\s\S]*?color:\s*#a855f7/)
-  assert.match(css, /\.lite-probe-row__viz-loss\[data-bad="true"\] b \{[\s\S]*?font-weight:\s*700/)
-  assert.doesNotMatch(css, /\.lite-probe-row__viz-loss\[data-bad="true"\] b \{[^}]*font-size:/)
+  assert.match(css, /\.lite-probe-row__viz-loss\[data-bad="true"\] \{[\s\S]*?color:\s*#eab308/)
+  assert.doesNotMatch(css, /\.lite-probe-row__viz-loss\[data-bad="true"\] \{[^}]*font-size:/)
   assert.doesNotMatch(css, /#f97316/)
   // Resource cards share one height and pin the meter to the bottom.
   assert.match(css, /\.lite-server-card__resources \{[\s\S]*?grid-template-columns:\s*repeat\(2, 1fr\)/)
@@ -417,7 +415,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // The viz fills the rest.
   assert.match(css, /\.lite-probe-row \{[^}]*height:\s*56px/)
   assert.match(css, /\.lite-probe-row \{[\s\S]*?gap:\s*5px/)
-  assert.match(css, /\.lite-probe-row \{[^}]*padding:\s*0 14px/)
+  assert.match(css, /\.lite-probe-row \{[^}]*padding:\s*0 8px 0 14px/)
   assert.match(css, /\.lite-probe-row__main \{[\s\S]*?flex-direction:\s*column/)
   assert.match(css, /\.lite-probe-row__main \{[\s\S]*?align-items:\s*flex-start/)
   assert.doesNotMatch(css, /#1b2436/)
@@ -548,7 +546,6 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // Country flag and OS logo float with a drop shadow, so they read as
   // raised emblems instead of flat print.
   assert.match(css, /\.lite-server-card__flag \{[\s\S]*?filter:\s*var\(--card-icon-shadow\)/)
-  assert.match(css, /\.lite-server-card__os-badge svg \{[\s\S]*?filter:\s*var\(--card-icon-shadow\)/)
   // Only Japan's flag carries a hairline edge so its white field stays
   // visible on the light card: dark ink by day, light by night. The
   // generic flag rule stays borderless for every other country.
@@ -596,7 +593,7 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__hero \{[^}]*padding:\s*10px 12px 0/)
   // The gap under the name row (up/down row margin-top) is 8px too
   // (2026-12-05): the card's whole vertical rhythm is one 8px step.
-  assert.match(css, /\.lite-server-card__overview \{[^}]*border-bottom:\s*1px solid var\(--card-probe-divider\)/)
+  assert.doesNotMatch(css, /\.lite-server-card__overview \{[^}]*border-bottom:/) // divider removed 2026-12-26
   assert.match(css, /\.lite-server-card__net \{[^}]*gap:\s*28px/)
   // Day and night label sizes are the same (2026-11-23): the C scheme's
   // night-only 11px override was removed, so the four labels keep their

@@ -31,7 +31,7 @@ test("status dot is a breathing green dot before the name, red and static offlin
   // Breathing dot: 12px, emerald #00bc7d online (reference color); the dot
   // itself stays a solid circle and the breathing is a soft green halo
   // (box-shadow) that expands and fades — not a scaling dot.
-  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*12px/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*8px/)
   assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?background:\s*#00bc7d/)
   assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?animation:\s*none/)
   assert.doesNotMatch(css, /lite-status-breathe/)
@@ -59,7 +59,8 @@ test("server card puts a breathing dot, name top-left, logo + flag top-right, no
   assert.doesNotMatch(card, /已在线|已离线/)
   assert.doesNotMatch(card, /formatFooterUptime/)
   assert.doesNotMatch(card, /footer-uptime/)
-  assert.match(card, /lite-server-card__os-badge[\s\S]*?lite-server-card__flag/)
+  assert.match(card, /lite-server-card__flag[\s\S]*?lite-server-card__name[\s\S]*?lite-server-card__system[\s\S]*?lite-server-card__status/)
+  assert.doesNotMatch(card, /OsLogo|os-badge/)
   assert.match(card, /ml-auto flex shrink-0 items-center/)
   // No old duration pill, no live-ticking.
   assert.doesNotMatch(card, /lite-duration-pill/)

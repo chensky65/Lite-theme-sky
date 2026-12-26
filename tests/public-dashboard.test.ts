@@ -215,7 +215,7 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   assert.doesNotMatch(css, /\.lite-server-card__frame \{[\s\S]*?background:\s*linear-gradient\(135deg, #22e6c8/)
   assert.doesNotMatch(css, /\.lite-server-card\[data-online="true"\] \.lite-server-card__frame \{[\s\S]*?border-left/)
   assert.doesNotMatch(css, /\.lite-server-card\[data-online="false"\] \.lite-server-card__frame \{[\s\S]*?border-left/)
-  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*12px/)
+  assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?width:\s*8px/)
   assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?background:\s*#00bc7d/)
   assert.match(css, /\.lite-server-card__status-dot \{[\s\S]*?animation:\s*none/)
   assert.match(css, /\.lite-server-card__status-dot--offline \{[\s\S]*?background:\s*#ff5630/)
@@ -232,7 +232,7 @@ test("homepage latency probes keep latency and packet loss in one compact metric
   // Upload/download are two separate rounded sub-cards, one content per
   // block, no sparkline.
   assert.match(css, /\.lite-server-card__net \{[\s\S]*?display:\s*flex/)
-  assert.match(css, /\.lite-server-card__overview \{[^}]*border-bottom:\s*1px solid var\(--card-probe-divider\)/)
+  assert.doesNotMatch(css, /\.lite-server-card__overview \{[^}]*border-bottom:/) // divider removed 2026-12-26
   assert.match(css, /\.lite-server-card__net-cell \{[^}]*border:\s*none/)
   assert.match(css, /\.lite-server-card__overview \{[^}]*background:\s*transparent/)
   // Light mode: the card is white (2026-12-05) so it floats on the

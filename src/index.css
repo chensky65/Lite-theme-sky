@@ -330,21 +330,25 @@ html.dark .lite-server-card__name {
   filter: var(--card-icon-shadow);
 }
 
-.lite-server-card__os-badge svg {
-  filter: var(--card-icon-shadow);
+/* Header per user screenshot (2026-12-26): flag left of the name,
+   "Debian · amd64" under the name, green dot + online at the right.
+   No other header elements. */
+.lite-server-card__system {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--card-muted);
 }
 
-/* OS logo badge: sits at the card's top-right corner, before the country
-   flag. Status is shown by the breathing dot before the server name. */
-.lite-server-card__os-badge {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  align-self: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
+.lite-server-card__online-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #00bc7d;
+}
+
+.lite-server-card__online-label--offline {
+  color: #ff5630;
 }
 
 /* Status dot before the server name: 12px, emerald online (halo breathing),
@@ -355,8 +359,8 @@ html.dark .lite-server-card__name {
    now that the duration pill is gone; the title attribute on the span
    still names it for hover / screen readers. */
 .lite-server-card__status-dot {
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   flex-shrink: 0;
   align-self: center;
   border-radius: 999px;
@@ -372,16 +376,16 @@ html.dark .lite-server-card__name {
 
 /* Overview block (2026-12-22, user): upload/download on top,
    resources 2x2 below, merged straight into the base card — no
-   sub-card frame or fill, one hairline under the block separates
-   it from network quality. Fewer layers. */
+   sub-card frame or fill. Divider under the block removed
+   (2026-12-26, user: 这条线去掉). Fewer layers. */
 .lite-server-card__overview {
-  /* Divider runs edge to edge (2026-12-22, user: 板块间隔直接出头):
-     negative inline margin cancels the body padding, inline padding
+  /* Negative inline margin cancels the body padding, inline padding
      puts the content back on the 16px line. */
   margin: 0 -16px;
-  padding: 14px 16px 16px;
+  /* Side padding 8px (2026-12-26, user): top numbers sit closer to
+     both card edges, upload left, download right. */
+  padding: 14px 8px 16px;
   border: none;
-  border-bottom: 1px solid var(--card-probe-divider);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -407,6 +411,17 @@ html.dark .lite-server-card__name {
 .lite-server-card__net-cell > * {
   position: relative;
   z-index: 1;
+}
+
+/* Download group right-aligned to the card's right edge
+   (2026-12-26, user); upload stays left. */
+.lite-server-card__net-cell:last-child {
+  text-align: right;
+}
+
+.lite-server-card__net-cell:last-child .lite-server-card__rate-label,
+.lite-server-card__net-cell:last-child .lite-server-card__speed {
+  justify-content: flex-end;
 }
 
 .lite-server-card__net-cell .lite-server-card__speed {
@@ -522,6 +537,7 @@ html.dark .lite-server-card__name {
 
 .lite-server-card__resource-value {
   font-variant-numeric: tabular-nums;
+  text-align: right;
   display: block;
   flex: none;
   font-size: 18px;
@@ -670,7 +686,9 @@ html.dark .lite-server-card__name {
   box-sizing: border-box;
   align-items: center;
   gap: 12px;
-  padding: 0 14px;
+  /* Right padding 8px (2026-12-26, user): latency/loss numbers
+     flush toward the probe frame's right edge. */
+  padding: 0 8px 0 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1000,8 +1018,8 @@ html:not(.dark) .lite-probe-row__viz-delay b[data-tone="coral"] {
   color: #dc2626;
 }
 
-html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] b {
-  color: #9333ea;
+html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] {
+  color: #d97706;
 }
 
 .lite-probe-row__viz-delay {
@@ -1053,10 +1071,8 @@ html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] b {
   color: var(--card-muted);
 }
 
-/* Packet loss is a normal number (var(--card-secondary)) at 5.0% and
-   below (1.7%, 3.4%): only above 5% does it turn purple (#a855f7)
-   and bold, the same purple as a loss bar, so loss reads as one
-   color everywhere. */
+/* Any displayed packet loss turns the loss text amber
+   (2026-12-26, user); zero loss stays dimmed below. */
 .lite-probe-row__viz-loss {
   display: flex;
   align-items: baseline;
@@ -1087,9 +1103,8 @@ html:not(.dark) .lite-probe-row__viz-loss[data-bad="true"] b {
   color: color-mix(in srgb, var(--card-secondary) 42%, transparent);
 }
 
-.lite-probe-row__viz-loss[data-bad="true"] b {
-  color: #a855f7;
-  font-weight: 700;
+.lite-probe-row__viz-loss[data-bad="true"] {
+  color: #eab308;
 }
 
 /* Deleted: a capsule-era leftover set the return text to the row accent
@@ -1314,7 +1329,7 @@ html.dark .lite-server-card__footer-extra {
 
   .lite-server-card__overview {
     margin: 0 -12px;
-    padding: 12px 12px 14px;
+    padding: 12px 8px 14px;
   }
 
   .lite-server-card__quality {
@@ -1334,7 +1349,7 @@ html.dark .lite-server-card__footer-extra {
   }
 
   .lite-probe-row {
-    padding: 0 12px;
+    padding: 0 8px 0 12px;
   }
 
   .lite-server-card__net-cell {

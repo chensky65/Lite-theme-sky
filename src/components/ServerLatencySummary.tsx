@@ -100,7 +100,7 @@ function TaskProbeRow({
           {showPacketLoss ? (
             <span
               className="lite-probe-row__viz-loss"
-              data-bad={summary.packetLoss !== null && summary.packetLoss > 5 ? "true" : "false"}
+              data-bad={summary.packetLoss !== null && summary.packetLoss >= 0.05 ? "true" : "false"}
               data-zero={summary.packetLoss !== null && summary.packetLoss < 0.05 ? "true" : "false"}
               title={`${lossLabel} ${packetLoss}`}
             >

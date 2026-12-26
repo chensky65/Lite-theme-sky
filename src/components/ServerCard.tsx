@@ -1,4 +1,3 @@
-import OsLogo from "@/components/OsLogo"
 import ServerFlag from "@/components/ServerFlag"
 import ServerLatencySummary from "@/components/ServerLatencySummary"
 import TrafficBar from "@/components/TrafficBar"
@@ -105,20 +104,18 @@ export default function ServerCard({
     >
       <div className="lite-server-card__frame">
         <header className="lite-server-card__hero">
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              className={cn("lite-server-card__status-dot", !info.online && "lite-server-card__status-dot--offline")}
-              title={info.online ? t("online") : t("offline")}
-              aria-hidden="true"
-            />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <ServerFlag country_code={info.country_code} className="lite-server-card__flag h-[18px] w-[26px] shrink-0 rounded-[3px]" />
             <span className="min-w-0">
               <strong className="lite-server-card__name block truncate" title={info.name}>{info.name}</strong>
+              <span className="lite-server-card__system block truncate">{systemName} · {info.arch}</span>
             </span>
-            <span className="ml-auto flex shrink-0 items-center gap-2">
-              <span className="lite-server-card__os-badge">
-                <OsLogo osName={systemName} className="size-[18px]" />
-              </span>
-              <ServerFlag country_code={info.country_code} className="lite-server-card__flag h-[18px] w-[26px] rounded-[3px]" />
+            <span className={cn("lite-server-card__online-label ml-auto flex shrink-0 items-center gap-1.5", !info.online && "lite-server-card__online-label--offline")}>
+              <span
+                className={cn("lite-server-card__status-dot", !info.online && "lite-server-card__status-dot--offline")}
+                aria-hidden="true"
+              />
+              {info.online ? t("online") : t("offline")}
             </span>
           </div>
         </header>
