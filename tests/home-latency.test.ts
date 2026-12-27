@@ -594,6 +594,10 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   // The gap under the name row (up/down row margin-top) is 8px too
   // (2026-12-05): the card's whole vertical rhythm is one 8px step.
   assert.doesNotMatch(css, /\.lite-server-card__overview \{[^}]*border-bottom:/) // divider removed 2026-12-26
+  // Overview side edges align to the narrow edge (2026-12-27):
+  // 16px wide / 12px narrow, same line as header and quality frame.
+  assert.match(css, /\.lite-server-card__overview \{[^}]*padding:\s*14px 16px 16px/)
+  assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__overview \{[^}]*padding:\s*12px 12px 14px/)
   assert.match(css, /\.lite-server-card__net \{[^}]*gap:\s*28px/)
   // Day and night label sizes are the same (2026-11-23): the C scheme's
   // night-only 11px override was removed, so the four labels keep their

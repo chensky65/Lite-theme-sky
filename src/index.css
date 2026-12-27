@@ -382,9 +382,11 @@ html.dark .lite-server-card__name {
   /* Negative inline margin cancels the body padding, inline padding
      puts the content back on the 16px line. */
   margin: 0 -16px;
-  /* Side padding 8px (2026-12-26, user): top numbers sit closer to
-     both card edges, upload left, download right. */
-  padding: 14px 8px 16px;
+  /* Side padding follows the narrow card edge (2026-12-27, user):
+     16px on wide cards, 12px in the narrow container below, so the
+     upload/download and resource edges line up with the header and
+     the network-quality frame. */
+  padding: 14px 16px 16px;
   border: none;
   border-radius: 0;
   background: transparent;
@@ -1329,7 +1331,7 @@ html.dark .lite-server-card__footer-extra {
 
   .lite-server-card__overview {
     margin: 0 -12px;
-    padding: 12px 8px 14px;
+    padding: 12px 12px 14px;
   }
 
   .lite-server-card__quality {
