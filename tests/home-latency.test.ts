@@ -599,6 +599,9 @@ test("homepage probes render as Komari-style rows with a latency history strip",
   assert.match(css, /\.lite-server-card__overview \{[^}]*padding:\s*14px 16px 16px/)
   assert.match(css, /@container server-card \(max-width: 399px\) \{[\s\S]*?\.lite-server-card__overview \{[^}]*padding:\s*12px 12px 14px/)
   assert.match(css, /\.lite-server-card__net \{[^}]*gap:\s*28px/)
+  // Upload/download both left-aligned in their half columns
+  // (2026-12-28): no right-aligned download group.
+  assert.doesNotMatch(css, /\.lite-server-card__net-cell:last-child/)
   // Day and night label sizes are the same (2026-11-23): the C scheme's
   // night-only 11px override was removed, so the four labels keep their
   // base sizes in both modes.

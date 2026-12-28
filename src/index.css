@@ -415,16 +415,9 @@ html.dark .lite-server-card__name {
   z-index: 1;
 }
 
-/* Download group right-aligned to the card's right edge
-   (2026-12-26, user); upload stays left. */
-.lite-server-card__net-cell:last-child {
-  text-align: right;
-}
-
-.lite-server-card__net-cell:last-child .lite-server-card__rate-label,
-.lite-server-card__net-cell:last-child .lite-server-card__speed {
-  justify-content: flex-end;
-}
+/* Upload and download each take half the row and both stay
+   left-aligned (2026-12-28, user screenshot), so the download
+   group's left edge lines up with the memory/load column below. */
 
 .lite-server-card__net-cell .lite-server-card__speed {
   font-size: clamp(22px, 7.2cqi, 28px);
